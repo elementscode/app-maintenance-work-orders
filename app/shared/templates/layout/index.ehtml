@@ -1,5 +1,6 @@
 import "./style.css";
 import { Button } from "@elements/ui/button";
+import { Toaster } from "@elements/ui/toast";
 import { session, redirect } from "@elements/app";
 import { signout, Role } from "#app/shared/services/auth";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
@@ -73,5 +74,7 @@ function onSignout() {
     <main class={["layout-main page-shell", shell]}>
       <slot/>
     </main>
+
+    <Toaster richColors />
   </body>
 </Layout>
