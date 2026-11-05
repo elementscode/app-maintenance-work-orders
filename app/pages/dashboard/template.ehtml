@@ -1,10 +1,15 @@
 import "./style.css";
 import { Badge } from "@elements/ui/badge";
-import { LiveView } from "@elements/app";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
+import { BarChart } from "@elements/ui/chart-bar";
+import type { ChartConfig } from "@elements/ui/chart";
+import { LiveView, redirect } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { WorkOrder } from "#app/shared/services/work-orders";
 import { dueLabel, parseIsoDate, PRIORITY_BADGE } from "#app/shared/services/format";
-import { openByPriority, overdue, pmThisMonth, downtimeByAsset, downNow, PmScore } from "./stats";
+import { openByPriority, overdue, pmThisMonth, downtimeByAsset, downNow, PmScore, Downtime } from "./stats";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -12,8 +17,20 @@ function percent(score: PmScore): string {
   return score.due === 0 ? "—" : `${Math.round((score.onTime / score.due) * 100)}%`;
 }
 
-function width(value: number, max: number): string {
-  return max === 0 ? "0%" : `${(value / max) * 100}%`;
+const PRIORITY_CHART: ChartConfig = {
+  count: { label: "Open", color: "var(--accent)" },
+};
+
+const DOWNTIME_CHART: ChartConfig = {
+  hours: { label: "Hours down", color: "var(--accent)" },
+};
+
+function downtimeNote(row: Downtime): string {
+  return `${row.line}${row.open ? " · down now" : ""}`;
+}
+
+function onAsset(rows: Downtime[], index: number) {
+  redirect(`/equipment/${rows[index].id}`);
 }
 
 function onTick(now: { value: Date }) {
@@ -29,7 +46,7 @@ function onTick(now: { value: Date }) {
     <div class="stack is-lg">
       <div class="dash-head row">
         <h1>Dashboard</h1>
-        <a class="button is-primary" href="/work-orders/new">New work order</a>
+        <Button variant="primary" href="/work-orders/new">New work order</Button>
       </div>
 
       <div class="tiles">
@@ -59,63 +76,70 @@ function onTick(now: { value: Date }) {
       </div>
 
       <div class="charts">
-        <section class="card">
-          <div class="card-head"><h2>Open work by priority</h2></div>
-          <div class="card-body stack">
-            <ul class="bars" aria-label="Open work orders by priority">
-              <li e:for={row of openByPriority(orders)} class="bar-row" title={`${row.label}: ${row.count} open`}>
-                <span class="bar-label"><Badge variant={PRIORITY_BADGE[row.id]}>{row.label}</Badge></span>
-                <span class="bar-track"><span class="bar-fill" style={{ width: width(row.count, Math.max(...openByPriority(orders).map((r) => r.count))), display: "block" }}></span></span>
-                <span class="bar-value">{row.count}</span>
-              </li>
-            </ul>
-          </div>
-        </section>
+        <Card title="Open work by priority" level={2}>
+          <CardContent>
+            <BarChart data={openByPriority(orders)}
+                      config={PRIORITY_CHART}
+                      x="label"
+                      orientation="horizontal"
+                      grid={false}
+                      labels={{ position: "right" }}
+                      categoryAxis={{ tickLine: false, axisLine: false, size: 64 }}
+                      margin={{ right: 32 }}
+                      label="Open work orders by priority"
+                      class="priority-chart" />
+          </CardContent>
+        </Card>
 
-        <section class="card">
-          <div class="card-head"><h2>Downtime by asset, last 30 days</h2></div>
-          <div class="card-body stack">
-            <ul e:if={downtimeByAsset(orders, today, now.value).length > 0} class="bars" aria-label="Downtime hours by asset">
-              <li e:for={row of downtimeByAsset(orders, today, now.value)} class="bar-row" title={`${row.name}: ${row.hours.toFixed(1)} hours down${row.open ? ", still down" : ""}`}>
-                <a class="bar-label" href={`/equipment/${row.id}`}>{row.name}<span class="bar-sub">{row.line}{row.open ? " · down now" : ""}</span></a>
-                <span class="bar-track"><span class="bar-fill" style={{ width: width(row.hours, downtimeByAsset(orders, today, now.value)[0].hours), display: "block" }}></span></span>
-                <span class="bar-value">{row.hours.toFixed(1)} h</span>
-              </li>
-            </ul>
+        <Card title="Downtime by asset, last 30 days" level={2}>
+          <CardContent class="stack">
+            <BarChart e:if={downtimeByAsset(orders, today, now.value).length > 0}
+                      data={downtimeByAsset(orders, today, now.value)}
+                      config={DOWNTIME_CHART}
+                      x="name"
+                      orientation="horizontal"
+                      grid={false}
+                      minPointSize={2}
+                      labels={{ position: "right", formatter: (value) => `${Number(value).toFixed(1)} h` }}
+                      categoryAxis={{ tickLine: false, axisLine: false, size: 128 }}
+                      margin={{ right: 56 }}
+                      tooltip={{ formatter: (value) => `${Number(value).toFixed(1)} h`, footer: (row) => downtimeNote(row as unknown as Downtime) }}
+                      onItemClick={(index) => onAsset(downtimeByAsset(orders, today, now.value), index)}
+                      label="Downtime hours by asset"
+                      class="downtime-chart" />
             <p e:else class="chart-note">No downtime recorded in the last 30 days.</p>
             <p class="chart-note">From work orders marked "asset down", opened to finished.</p>
-          </div>
-        </section>
+          </CardContent>
+        </Card>
       </div>
 
-      <section id="overdue" class="card">
-        <div class="card-head"><h2>Overdue</h2></div>
-        <div class="card-body">
-          <div e:if={overdue(orders, today).length > 0} class="table-wrap">
-            <table class="overdue-table">
+      <Card title="Overdue" level={2} attrs={{ id: "overdue" }}>
+        <CardContent>
+          <Table e:if={overdue(orders, today).length > 0} label="Overdue work orders" class="overdue-table">
+            <table>
               <thead>
                 <tr>
-                  <th>Work order</th>
-                  <th>Asset</th>
-                  <th>Technician</th>
-                  <th>Priority</th>
-                  <th>Due</th>
+                  <TableHead>Work order</TableHead>
+                  <TableHead>Asset</TableHead>
+                  <TableHead>Technician</TableHead>
+                  <TableHead>Priority</TableHead>
+                  <TableHead>Due</TableHead>
                 </tr>
               </thead>
               <tbody>
-                <tr e:for={wo of overdue(orders, today)}>
-                  <td><span class="num">WO-{wo.number}</span> <a href={`/work-orders/${wo.id}`}>{wo.title}</a></td>
-                  <td>{wo.assetName}</td>
-                  <td>{wo.assigneeName ?? "Unassigned"}</td>
-                  <td><Badge variant={PRIORITY_BADGE[wo.priority]}>{wo.priority}</Badge></td>
-                  <td class="late">{dueLabel(wo.dueDate, today)}</td>
+                <tr e:for={wo of overdue(orders, today)} e:key={(wo) => wo.id}>
+                  <TableCell><span class="num">WO-{wo.number}</span> <a href={`/work-orders/${wo.id}`}>{wo.title}</a></TableCell>
+                  <TableCell>{wo.assetName}</TableCell>
+                  <TableCell>{wo.assigneeName ?? "Unassigned"}</TableCell>
+                  <TableCell><Badge variant={PRIORITY_BADGE[wo.priority]}>{wo.priority}</Badge></TableCell>
+                  <TableCell class="late">{dueLabel(wo.dueDate, today)}</TableCell>
                 </tr>
               </tbody>
             </table>
-          </div>
+          </Table>
           <p e:else class="chart-note">Nothing overdue.</p>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
     </div>
   </Layout>
 </html>
