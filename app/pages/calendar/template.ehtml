@@ -1,4 +1,6 @@
 import "./style.css";
+import { Button } from "@elements/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { WorkOrder } from "#app/shared/services/work-orders";
@@ -47,8 +49,12 @@ interface CalendarView {
   day: string;
 }
 
-function onShowDay(view: CalendarView, day: string) {
-  view.day = day;
+function onShowDay(view: CalendarView, day: string, details: { cancel(): void }) {
+  // A day is always in view, so pressing the shown day again keeps it.
+  if (!day) {
+    details.cancel();
+    return;
+  }
 
   let cal = document.querySelector<HTMLElement>(".cal");
   let section = document.getElementById(`day-${day}`);
@@ -99,20 +105,22 @@ function weekLink(start: string, offset: number): string {
           <span class="cal-range">Week of {shortDate(parseIsoDate(start))} – {shortDate(addDays(parseIsoDate(start), 6))}</span>
         </div>
         <div class="cal-nav row">
-          <a class="button is-sm" href={weekLink(start, -1)} aria-label="Previous week">← Prev</a>
-          <a class="button is-sm" href="/calendar">This week</a>
-          <a class="button is-sm" href={weekLink(start, 1)} aria-label="Next week">Next →</a>
+          <Button size="sm" href={weekLink(start, -1)} attrs={{ "aria-label": "Previous week" }}>← Prev</Button>
+          <Button size="sm" href="/calendar">This week</Button>
+          <Button size="sm" href={weekLink(start, 1)} attrs={{ "aria-label": "Next week" }}>Next →</Button>
         </div>
       </div>
 
-      <div class="cal-switch tab-list md:hidden" aria-label="Days">
-        <button e:for={day of days(start)}
-                type="button"
-                class={["tab", view.day === day.id && "is-active"]}
-                aria-pressed={view.day === day.id}
-                onclick={() => onShowDay(view, day.id)}>
-          {dayName(day.date)} {day.date.getDate()}
-        </button>
+      <div class="cal-switch md:hidden">
+        <ToggleGroup type="single"
+                     value={view.day}
+                     size="sm"
+                     label="Days"
+                     onValueChange={(day, details) => onShowDay(view, day, details)}>
+          <ToggleGroupItem e:for={day of days(start)} e:key={(d) => d.id} value={day.id}>
+            {dayName(day.date)} {day.date.getDate()}
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
       <div class="cal"

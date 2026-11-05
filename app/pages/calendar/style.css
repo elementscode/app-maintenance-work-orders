@@ -137,12 +137,6 @@
     scrollbar-width: none;
   }
 
-  .cal-switch .tab {
-    flex: none;
-    min-height: var(--button-height);
-    white-space: nowrap;
-  }
-
   .cal {
     grid-template-columns: none;
     grid-auto-flow: column;
