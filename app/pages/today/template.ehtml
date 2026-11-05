@@ -1,4 +1,5 @@
 import "./style.css";
+import { Badge } from "@elements/ui/badge";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Timer } from "#app/shared/templates/timer";
@@ -11,10 +12,10 @@ import {
   isoDate,
   shortDate,
   dayName,
-  PRIORITY_PILL,
+  PRIORITY_BADGE,
   PRIORITY_RANK,
   STATUS_LABEL,
-  STATUS_PILL,
+  STATUS_BADGE,
   todayIn,
 } from "#app/shared/services/format";
 
@@ -78,8 +79,8 @@ function onAction(ui: Ui, action: "start" | "pause" | "finish", wo: WorkOrder) {
     <div class="job-top row">
       <span class="job-num">WO-{wo.number}</span>
       <div class="cluster is-xs">
-        <span e:if={wo.status !== "scheduled"} class={["pill", STATUS_PILL[wo.status]]}>{STATUS_LABEL[wo.status]}</span>
-        <span class={["pill", PRIORITY_PILL[wo.priority]]}>{wo.priority}</span>
+        <Badge e:if={wo.status !== "scheduled"} variant={STATUS_BADGE[wo.status]}>{STATUS_LABEL[wo.status]}</Badge>
+        <Badge variant={PRIORITY_BADGE[wo.priority]}>{wo.priority}</Badge>
       </div>
     </div>
 

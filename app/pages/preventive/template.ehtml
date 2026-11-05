@@ -1,4 +1,5 @@
 import "./style.css";
+import { Badge } from "@elements/ui/badge";
 import { ValidationError } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { AssetOption, Person, PRIORITIES } from "#app/shared/services/work-orders";
@@ -10,7 +11,7 @@ import {
   setScheduleActive,
   runScheduler,
 } from "#app/shared/services/preventive";
-import { dueLabel, dueLabelInline, shortDate, PRIORITY_PILL } from "#app/shared/services/format";
+import { dueLabel, dueLabelInline, shortDate, PRIORITY_BADGE } from "#app/shared/services/format";
 
 interface State {
   list: Schedule[];
@@ -198,7 +199,7 @@ function interval(s: Schedule): string {
                   <span class="pm-task">{s.title}</span>
                   <a class="pm-sub" href={`/equipment/${s.assetId}`}>{s.assetName} · {s.line}</a>
                 </td>
-                <td data-label="Repeats">{interval(s)} <span class={["pill", PRIORITY_PILL[s.priority]]}>{s.priority}</span></td>
+                <td data-label="Repeats">{interval(s)} <Badge variant={PRIORITY_BADGE[s.priority]}>{s.priority}</Badge></td>
                 <td data-label="Current order">
                   <a e:if={s.openOrderId} href={`/work-orders/${s.openOrderId}`}>Due {dueLabelInline(s.openOrderDue, today)}</a>
                   <span e:else class="pm-sub">None open</span>

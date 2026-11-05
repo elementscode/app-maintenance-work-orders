@@ -1,5 +1,7 @@
 /** Pure display helpers. Safe in templates, on the server and in the browser. */
 
+import type { BadgeVariant } from "@elements/ui/badge";
+
 export interface Clocked {
   secondsSpent: number;
   timerStartedAt: Date | null;
@@ -125,19 +127,19 @@ export function timeAgo(date: Date, now: Date): string {
   return shortDate(date);
 }
 
-export const PRIORITY_PILL: Record<string, string> = {
-  urgent: "is-danger",
-  high: "is-warning",
-  medium: "is-info",
-  low: "",
+export const PRIORITY_BADGE: Record<string, BadgeVariant> = {
+  urgent: "danger",
+  high: "warning",
+  medium: "info",
+  low: "outline",
 };
 
-export const STATUS_PILL: Record<string, string> = {
-  requested: "",
-  scheduled: "is-info",
-  in_progress: "is-accent",
-  on_hold: "is-warning",
-  done: "is-success",
+export const STATUS_BADGE: Record<string, BadgeVariant> = {
+  requested: "outline",
+  scheduled: "info",
+  in_progress: "accent",
+  on_hold: "warning",
+  done: "success",
 };
 
 export const STATUS_LABEL: Record<string, string> = {

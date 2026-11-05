@@ -1,9 +1,10 @@
 import "./style.css";
+import { Badge } from "@elements/ui/badge";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Timer } from "#app/shared/templates/timer";
 import { WorkOrder, Status, STATUSES } from "#app/shared/services/work-orders";
-import { dueLabel, isOverdue, PRIORITY_PILL, PRIORITY_RANK, addDays, isoDate, parseIsoDate, shortDate } from "#app/shared/services/format";
+import { dueLabel, isOverdue, PRIORITY_BADGE, PRIORITY_RANK, addDays, isoDate, parseIsoDate, shortDate } from "#app/shared/services/format";
 
 interface BoardView {
   column: Status;
@@ -173,13 +174,13 @@ function onDragEnd(drag: Drag) {
                ondragend={() => onDragEnd(drag)}>
               <div class="wo-top row">
                 <span class="wo-num">WO-{wo.number}</span>
-                <span class={["pill", PRIORITY_PILL[wo.priority]]}>{wo.priority}</span>
+                <Badge variant={PRIORITY_BADGE[wo.priority]}>{wo.priority}</Badge>
               </div>
               <span class="wo-title">{wo.title}</span>
               <span class="wo-asset">{wo.assetName} · {wo.line}</span>
               <div class="wo-tags cluster" e:if={wo.pmScheduleId || wo.assetDown}>
-                <span e:if={wo.pmScheduleId} class="pill">Preventive</span>
-                <span e:if={wo.assetDown && wo.status !== "done"} class="pill is-danger"><span class="pill-dot"></span>Asset down</span>
+                <Badge e:if={wo.pmScheduleId} variant="outline">Preventive</Badge>
+                <Badge e:if={wo.assetDown && wo.status !== "done"} variant="danger" dot>Asset down</Badge>
               </div>
               <div class="wo-meta row">
                 <span>{wo.assigneeName ?? "Unassigned"}</span>

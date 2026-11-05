@@ -1,4 +1,5 @@
 import "./style.css";
+import { Badge } from "@elements/ui/badge";
 import { ValidationError } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Role } from "#app/shared/services/auth";
@@ -92,7 +93,7 @@ function onCreate(state: State, form: AssetForm, reset: () => void) {
             <a class={["asset", a.down && "is-down"]} href={`/equipment/${a.id}`}>
               <div class="asset-top row">
                 <span class="asset-name">{a.name}</span>
-                <span e:if={a.down} class="pill is-danger"><span class="pill-dot"></span>Down</span>
+                <Badge e:if={a.down} variant="danger" dot>Down</Badge>
               </div>
               <span class="asset-meta">{a.line} · {a.category}</span>
               <div class="asset-stats cluster">

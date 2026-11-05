@@ -49,12 +49,3 @@
   font-size: var(--text-sm);
   color: var(--ink-soft);
 }
-
-.requests-empty {
-  margin: 0;
-  padding: var(--space-8);
-  border: 1px dashed var(--rule);
-  border-radius: var(--radius-md);
-  text-align: center;
-  color: var(--ink-soft);
-}

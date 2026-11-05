@@ -1,8 +1,9 @@
 import "./style.css";
+import { Badge } from "@elements/ui/badge";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { WorkOrder } from "#app/shared/services/work-orders";
-import { dueLabel, parseIsoDate, PRIORITY_PILL } from "#app/shared/services/format";
+import { dueLabel, parseIsoDate, PRIORITY_BADGE } from "#app/shared/services/format";
 import { openByPriority, overdue, pmThisMonth, downtimeByAsset, downNow, PmScore } from "./stats";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -63,7 +64,7 @@ function onTick(now: { value: Date }) {
           <div class="card-body stack">
             <ul class="bars" aria-label="Open work orders by priority">
               <li e:for={row of openByPriority(orders)} class="bar-row" title={`${row.label}: ${row.count} open`}>
-                <span class="bar-label"><span class={["pill", PRIORITY_PILL[row.id]]}>{row.label}</span></span>
+                <span class="bar-label"><Badge variant={PRIORITY_BADGE[row.id]}>{row.label}</Badge></span>
                 <span class="bar-track"><span class="bar-fill" style={{ width: width(row.count, Math.max(...openByPriority(orders).map((r) => r.count))), display: "block" }}></span></span>
                 <span class="bar-value">{row.count}</span>
               </li>
@@ -106,7 +107,7 @@ function onTick(now: { value: Date }) {
                   <td><span class="num">WO-{wo.number}</span> <a href={`/work-orders/${wo.id}`}>{wo.title}</a></td>
                   <td>{wo.assetName}</td>
                   <td>{wo.assigneeName ?? "Unassigned"}</td>
-                  <td><span class={["pill", PRIORITY_PILL[wo.priority]]}>{wo.priority}</span></td>
+                  <td><Badge variant={PRIORITY_BADGE[wo.priority]}>{wo.priority}</Badge></td>
                   <td class="late">{dueLabel(wo.dueDate, today)}</td>
                 </tr>
               </tbody>

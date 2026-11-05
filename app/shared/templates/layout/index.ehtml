@@ -1,4 +1,5 @@
 import "./style.css";
+import { Button } from "@elements/ui/button";
 import { session, redirect } from "@elements/app";
 import { signout, Role } from "#app/shared/services/auth";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
@@ -64,7 +65,7 @@ function onSignout() {
 
         <div e:if={session.isLoggedIn()} class="layout-user row">
           <span class="layout-who">{session.get("userName")} · {session.get("role")}</span>
-          <button class="is-ghost is-sm" onclick={() => onSignout()}>Sign out</button>
+          <Button variant="ghost" size="sm" onclick={() => onSignout()}>Sign out</Button>
         </div>
       </div>
     </header>

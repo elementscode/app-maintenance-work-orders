@@ -1,8 +1,11 @@
 import "./style.css";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Empty } from "@elements/ui/empty";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { WorkOrder } from "#app/shared/services/work-orders";
-import { STATUS_LABEL, STATUS_PILL, PRIORITY_PILL, shortDate, dueLabel, dueLabelInline } from "#app/shared/services/format";
+import { STATUS_LABEL, STATUS_BADGE, PRIORITY_BADGE, shortDate, dueLabel, dueLabelInline } from "#app/shared/services/format";
 
 function newestFirst(orders: LiveView<WorkOrder>): WorkOrder[] {
   return orders.sort((a, b) => Number(a.status === "done") - Number(b.status === "done") || b.number - a.number);
@@ -36,7 +39,7 @@ export function progress(wo: WorkOrder, today: string): string {
     <div class="stack is-lg">
       <div class="requests-head row">
         <h1>My requests</h1>
-        <a class="button is-primary" href="/work-orders/new">Report a problem</a>
+        <Button variant="primary" href="/work-orders/new">Report a problem</Button>
       </div>
 
       <ul e:if={orders.length > 0} class="request-list stack">
@@ -44,7 +47,7 @@ export function progress(wo: WorkOrder, today: string): string {
           <a class="request" href={`/work-orders/${wo.id}`}>
             <div class="request-top row">
               <span class="request-num">WO-{wo.number} · {shortDate(wo.createdAt)}</span>
-              <span class={["pill", STATUS_PILL[wo.status]]}><span class="pill-dot"></span>{STATUS_LABEL[wo.status]}</span>
+              <Badge variant={STATUS_BADGE[wo.status]} dot>{STATUS_LABEL[wo.status]}</Badge>
             </div>
             <span class="request-title">{wo.title}</span>
             <span class="request-meta">{wo.assetName} · {wo.line}</span>
@@ -52,7 +55,7 @@ export function progress(wo: WorkOrder, today: string): string {
           </a>
         </li>
       </ul>
-      <p e:else class="requests-empty">Nothing reported yet. When a machine acts up, report it here.</p>
+      <Empty e:else variant="outline" description="Nothing reported yet. When a machine acts up, report it here." />
     </div>
   </Layout>
 </html>

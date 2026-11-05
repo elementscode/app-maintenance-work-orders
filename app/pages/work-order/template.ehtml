@@ -1,4 +1,5 @@
 import "./style.css";
+import { Badge } from "@elements/ui/badge";
 import { LiveView, File, session } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Timer } from "#app/shared/templates/timer";
@@ -28,8 +29,8 @@ import {
   elapsedSeconds,
   timeAgo,
   shortDate,
-  PRIORITY_PILL,
-  STATUS_PILL,
+  PRIORITY_BADGE,
+  STATUS_BADGE,
   STATUS_LABEL,
 } from "#app/shared/services/format";
 
@@ -215,10 +216,10 @@ function partLabel(p: Part): string {
         <a class="wo-back" href={role === "technician" ? "/today" : role === "manager" ? "/board" : "/requests"}>← Back</a>
         <div class="wo-kicker cluster">
           <span class="wo-number">WO-{wo.number}</span>
-          <span class={["pill", STATUS_PILL[wo.status]]}><span class="pill-dot"></span>{STATUS_LABEL[wo.status]}</span>
-          <span class={["pill", PRIORITY_PILL[wo.priority]]}>{wo.priority}</span>
-          <span e:if={wo.pmScheduleId} class="pill">Preventive</span>
-          <span e:if={wo.assetDown && wo.status !== "done"} class="pill is-danger"><span class="pill-dot"></span>Asset down</span>
+          <Badge variant={STATUS_BADGE[wo.status]} dot>{STATUS_LABEL[wo.status]}</Badge>
+          <Badge variant={PRIORITY_BADGE[wo.priority]}>{wo.priority}</Badge>
+          <Badge e:if={wo.pmScheduleId} variant="outline">Preventive</Badge>
+          <Badge e:if={wo.assetDown && wo.status !== "done"} variant="danger" dot>Asset down</Badge>
         </div>
         <h1>{wo.title}</h1>
         <p class="wo-kicker"><a href={`/equipment/${wo.assetId}`}>{wo.assetName}</a> · {wo.building} · {wo.line}</p>
@@ -243,7 +244,7 @@ function partLabel(p: Part): string {
                   class="is-primary is-lg"
                   disabled={ui.busy}
                   onclick={() => onAction(ui, "finish", wo)}>Finish</button>
-          <span e:if={wo.status === "done"} class="pill is-success"><span class="pill-dot"></span>Finished {wo.completedAt ? shortDate(wo.completedAt) : ""}</span>
+          <Badge e:if={wo.status === "done"} variant="success" dot>Finished {wo.completedAt ? shortDate(wo.completedAt) : ""}</Badge>
         </div>
         <p e:else class="hint">Assigned to {wo.assigneeName}</p>
       </div>

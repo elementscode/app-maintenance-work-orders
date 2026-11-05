@@ -1,9 +1,10 @@
 import "./style.css";
+import { Badge } from "@elements/ui/badge";
 import { Layout } from "#app/shared/templates/layout";
 import { Role } from "#app/shared/services/auth";
 import { AssetRow, HistoryRow } from "#app/shared/services/assets";
 import { Schedule } from "#app/shared/services/preventive";
-import { hours, shortDate, dueLabel, dueLabelInline, STATUS_LABEL, STATUS_PILL } from "#app/shared/services/format";
+import { hours, shortDate, dueLabel, dueLabelInline, STATUS_LABEL, STATUS_BADGE } from "#app/shared/services/format";
 
 function totalSeconds(history: HistoryRow[]): number {
   return history.reduce((sum, h) => sum + h.secondsSpent, 0);
@@ -94,7 +95,7 @@ function every(s: Schedule): string {
                   <a href={`/work-orders/${h.id}`}>{h.title}</a>
                   <span class="sub"><span class="num">WO-{h.number}</span>{h.pmScheduleId ? " · preventive" : ""}{h.assetDown ? " · asset down" : ""}</span>
                 </td>
-                <td data-label="Status"><span class={["pill", STATUS_PILL[h.status]]}>{STATUS_LABEL[h.status]}</span></td>
+                <td data-label="Status"><Badge variant={STATUS_BADGE[h.status]}>{STATUS_LABEL[h.status]}</Badge></td>
                 <td data-label="Technician">{h.assigneeName ?? "—"}</td>
                 <td class="nowrap" data-label="Opened">{shortDate(h.createdAt)}</td>
                 <td class="nowrap" data-label="Finished">{h.completedAt ? shortDate(h.completedAt) : "—"}</td>
