@@ -6,6 +6,8 @@
 
 Work orders on a live status board, preventive schedules that open jobs when due, phone timers for technicians, parts stock with a reorder list and a downtime dashboard.
 
+Wrenchloft uses the `dashboard` theme from @elements/ui.
+
 [Run this app on your machine](https://elements.dev/demos/01a11403-eb60-7a31-9200-27c9491b2bbc). Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want.
 
 ## How it's built
