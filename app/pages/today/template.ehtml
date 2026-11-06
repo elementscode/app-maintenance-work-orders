@@ -1,5 +1,8 @@
 import "./style.css";
 import { Badge } from "@elements/ui/badge";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Empty } from "@elements/ui/empty";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Timer } from "#app/shared/templates/timer";
@@ -95,19 +98,21 @@ function onAction(ui: Ui, action: "start" | "pause" | "finish", wo: WorkOrder) {
     </div>
 
     <div e:if={wo.status !== "done"} class="job-buttons">
-      <button e:if={wo.status !== "in_progress"}
-              class="is-primary is-lg"
-              disabled={ui.busy === wo.id}
-              onclick={() => onAction(ui, "start", wo)}>{wo.secondsSpent > 0 ? "Resume" : "Start"}</button>
-      <button e:if={wo.status === "in_progress"}
-              class="is-lg"
-              disabled={ui.busy === wo.id}
-              onclick={() => onAction(ui, "pause", wo)}>Pause</button>
-      <button e:if={wo.status === "in_progress" || wo.status === "on_hold"}
-              class={["is-lg", wo.status === "in_progress" && "is-primary"]}
-              disabled={ui.busy === wo.id}
-              onclick={() => onAction(ui, "finish", wo)}>Finish</button>
-      <a class="button is-lg" href={`/work-orders/${wo.id}`}>Details</a>
+      <Button e:if={wo.status !== "in_progress"}
+              variant="primary"
+              size="lg"
+              loading={ui.busy === wo.id}
+              onclick={() => onAction(ui, "start", wo)}>{wo.secondsSpent > 0 ? "Resume" : "Start"}</Button>
+      <Button e:if={wo.status === "in_progress"}
+              size="lg"
+              loading={ui.busy === wo.id}
+              onclick={() => onAction(ui, "pause", wo)}>Pause</Button>
+      <Button e:if={wo.status === "in_progress" || wo.status === "on_hold"}
+              variant={wo.status === "in_progress" ? "primary" : "outline"}
+              size="lg"
+              loading={ui.busy === wo.id}
+              onclick={() => onAction(ui, "finish", wo)}>Finish</Button>
+      <Button size="lg" href={`/work-orders/${wo.id}`}>Details</Button>
     </div>
   </li>
 </Job>
@@ -127,13 +132,13 @@ function onAction(ui: Ui, action: "start" | "pause" | "finish", wo: WorkOrder) {
         <span class="today-date">{dayName(parseIsoDate(today))}, {shortDate(parseIsoDate(today))} · {todaysWork(orders, today).length} on your list</span>
       </div>
 
-      <p e:if={ui.error} class="callout is-danger" role="alert">{ui.error}</p>
+      <Alert e:if={ui.error} variant="danger" description={ui.error} />
 
       <section class="today-section stack">
         <ul e:if={todaysWork(orders, today).length > 0} class="job-list stack">
           <Job e:for={wo of todaysWork(orders, today)} {wo} {today} {ui} />
         </ul>
-        <p e:else class="today-empty">Nothing due today. Check upcoming work below.</p>
+        <Empty e:else variant="outline" description="Nothing due today. Check upcoming work below." />
       </section>
 
       <section e:if={upcoming(orders, today).length > 0} class="today-section stack">
