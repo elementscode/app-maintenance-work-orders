@@ -15,9 +15,8 @@
   color: var(--ink-soft);
 }
 
-/* Five columns share the page width, and scroll once they reach 14rem. */
 .page-board .kanban {
-  --kanban-column-width: max(14rem, calc((100% - 4 * var(--surface-gap)) / 5));
+  --kanban-column-width: 14rem;
 }
 
 .page-board .kanban-column {

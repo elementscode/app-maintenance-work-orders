@@ -81,7 +81,7 @@ function onMove(e: KanbanMoveEvent, orders: LiveView<WorkOrder>, today: string) 
           </KanbanNavItem>
         </KanbanNav>
 
-        <KanbanBoard class="board">
+        <KanbanBoard fill>
           <KanbanColumn e:for={col of STATUSES}
                         e:key={(c) => c.key}
                         value={col.key}
