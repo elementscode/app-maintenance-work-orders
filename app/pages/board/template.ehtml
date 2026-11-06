@@ -101,7 +101,7 @@ function onMove(e: KanbanMoveEvent, orders: LiveView<WorkOrder>, today: string) 
                 <a class="wo-title" href={`/work-orders/${wo.id}`}>{wo.title}</a>
                 <span class="wo-asset">{wo.assetName} · {wo.line}</span>
                 <div class="wo-tags cluster" e:if={wo.pmScheduleId || wo.assetDown}>
-                  <Badge e:if={wo.pmScheduleId} variant="outline">Preventive</Badge>
+                  <Badge e:if={wo.pmScheduleId} variant="neutral">Preventive</Badge>
                   <Badge e:if={wo.assetDown && wo.status !== "done"} variant="danger" dot>Asset down</Badge>
                 </div>
                 <div class="wo-meta row">

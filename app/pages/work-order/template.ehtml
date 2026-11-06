@@ -236,7 +236,7 @@ function partItems(stock: LiveView<Part>): { value: string; label: string; disab
           <span class="wo-number">WO-{wo.number}</span>
           <Badge variant={STATUS_BADGE[wo.status]} dot>{STATUS_LABEL[wo.status]}</Badge>
           <Badge variant={PRIORITY_BADGE[wo.priority]}>{wo.priority}</Badge>
-          <Badge e:if={wo.pmScheduleId} variant="outline">Preventive</Badge>
+          <Badge e:if={wo.pmScheduleId} variant="neutral">Preventive</Badge>
           <Badge e:if={wo.assetDown && wo.status !== "done"} variant="danger" dot>Asset down</Badge>
         </div>
         <h1>{wo.title}</h1>

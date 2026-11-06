@@ -19,7 +19,7 @@ interface SigninForm {
 const ROLE_BADGE: Record<string, BadgeVariant> = {
   manager: "accent",
   technician: "info",
-  requester: "outline",
+  requester: "neutral",
 };
 
 function onSubmit(form: SigninForm) {

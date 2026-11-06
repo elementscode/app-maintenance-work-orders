@@ -131,11 +131,11 @@ export const PRIORITY_BADGE: Record<string, BadgeVariant> = {
   urgent: "danger",
   high: "warning",
   medium: "info",
-  low: "outline",
+  low: "neutral",
 };
 
 export const STATUS_BADGE: Record<string, BadgeVariant> = {
-  requested: "outline",
+  requested: "neutral",
   scheduled: "info",
   in_progress: "accent",
   on_hold: "warning",
