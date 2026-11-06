@@ -1,5 +1,16 @@
 import "./style.css";
 import { Badge } from "@elements/ui/badge";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { DatePicker } from "@elements/ui/date-picker";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Select } from "@elements/ui/select";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
+import { Textarea } from "@elements/ui/textarea";
+import { toast } from "@elements/ui/toast";
 import { ValidationError } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { AssetOption, Person, PRIORITIES } from "#app/shared/services/work-orders";
@@ -17,7 +28,6 @@ interface State {
   list: Schedule[];
   adding: boolean;
   busy: boolean;
-  message: string;
   error: string;
   errors: Record<string, string[]>;
 }
@@ -43,7 +53,7 @@ function onCreate(state: State, form: ScheduleForm, reset: () => void) {
   try {
     state.list = createSchedule(form);
     state.adding = false;
-    state.message = `Added "${form.title}". Its first work order is created ${LEAD_DAYS} days before it is due.`;
+    toast.success(`Added "${form.title}". Its first work order is created ${LEAD_DAYS} days before it is due.`);
     reset();
   } catch (err: any) {
     if (err instanceof ValidationError && err.errors) {
@@ -71,14 +81,18 @@ function onRun(state: State) {
   try {
     let result = runScheduler();
     state.list = result.schedules;
-    state.message = result.created === 0
+    toast.success(result.created === 0
       ? "Nothing new is coming due."
-      : `Created ${result.created} preventive work order${result.created === 1 ? "" : "s"}.`;
+      : `Created ${result.created} preventive work order${result.created === 1 ? "" : "s"}.`);
   } catch (err: any) {
     state.error = err.message;
   }
 
   state.busy = false;
+}
+
+function assetItems(assets: AssetOption[]): { value: string; label: string }[] {
+  return assets.map((a) => ({ value: a.id, label: `${a.name} · ${a.building}` }));
 }
 
 function interval(s: Schedule): string {
@@ -95,7 +109,6 @@ function interval(s: Schedule): string {
     list: initial,
     adding: false,
     busy: false,
-    message: "",
     error: "",
     errors: {},
   },
@@ -109,92 +122,70 @@ function interval(s: Schedule): string {
           <p class="pm-lede">Each schedule creates its work order {LEAD_DAYS} days before it comes due, then rolls forward. Checked every 15 minutes.</p>
         </div>
         <div class="cluster">
-          <button disabled={state.busy} onclick={() => onRun(state)}>Check now</button>
-          <button class="is-primary" onclick={() => state.adding = !state.adding}>{state.adding ? "Close" : "New schedule"}</button>
+          <Button loading={state.busy} onclick={() => onRun(state)}>Check now</Button>
+          <Button variant="primary" onclick={() => state.adding = !state.adding}>{state.adding ? "Close" : "New schedule"}</Button>
         </div>
       </div>
 
-      <p e:if={state.message} class="callout is-success" role="status">{state.message}</p>
-      <p e:if={state.error} class="callout is-danger" role="alert">{state.error}</p>
+      <Alert e:if={state.error} variant="danger" description={state.error} />
 
-      <section e:if={state.adding} class="card">
-        <div class="card-head"><h2>New schedule</h2></div>
-        <form class="card-body is-grid pm-form" onsubmit={() => onCreate(state, form, () => form = emptyForm(today))}>
-          <div class="field">
-            <label for="pm-asset">Asset</label>
-            <select id="pm-asset" value={form.assetId} class={[state.errors.assetId && "is-error"]}>
-              <option value="">Pick the asset…</option>
-              <option e:for={a of assets} value={a.id}>{a.name} · {a.building}</option>
-            </select>
-            <p e:if={state.errors.assetId} class="error">{state.errors.assetId?.[0]}</p>
-          </div>
+      <Card e:if={state.adding} title="New schedule" level={2}>
+        <CardContent>
+          <form class="is-grid pm-form" onsubmit={() => onCreate(state, form, () => form = emptyForm(today))}>
+            <Field label="Asset" error={state.errors.assetId?.[0] ?? ""} reserveError={false}>
+              <Select value={form.assetId} items={assetItems(assets)} placeholder="Pick the asset…" position="popper" block />
+            </Field>
 
-          <div class="field">
-            <label for="pm-title">Task</label>
-            <input id="pm-title" value={form.title} placeholder="Grease bearings" class={[state.errors.title && "is-error"]}>
-            <p e:if={state.errors.title} class="error">{state.errors.title?.[0]}</p>
-          </div>
+            <Field label="Task" error={state.errors.title?.[0] ?? ""} reserveError={false}>
+              <Input value={form.title} placeholder="Grease bearings" />
+            </Field>
 
-          <div class="field">
-            <label for="pm-every">Repeats</label>
-            <div class="pm-every">
-              <input id="pm-every" type="number" min="1" step="1" value={form.every} class={[state.errors.every && "is-error"]}>
-              <select value={form.unit} aria-label="Unit">
-                <option value="days">days</option>
-                <option value="weeks">weeks</option>
-              </select>
+            <Field label="Repeats" error={state.errors.every?.[0] ?? ""} reserveError={false}>
+              <div class="pm-every">
+                <Input type="number" value={String(form.every)} onValueChange={(v) => form.every = Number(v)} attrs={{ min: 1, step: 1 }} />
+                <NativeSelect value={form.unit} block attrs={{ "aria-label": "Unit" }} options={[{ value: "days", label: "days" }, { value: "weeks", label: "weeks" }]} />
+              </div>
+            </Field>
+
+            <Field label="First due" error={state.errors.nextDue?.[0] ?? ""} reserveError={false}>
+              <DatePicker value={form.nextDue} block />
+            </Field>
+
+            <Field label="Technician" reserveError={false}>
+              <NativeSelect value={form.assignedTo} block options={[{ value: "", label: "Assign when due" }, ...techs.map((t) => ({ value: t.id, label: t.name }))]} />
+            </Field>
+
+            <Field label="Priority" reserveError={false}>
+              <NativeSelect value={form.priority} block options={PRIORITIES.map((p) => ({ value: p.key, label: p.label }))} />
+            </Field>
+
+            <Field label="Checklist" reserveError={false} class="is-full">
+              <Textarea value={form.description} placeholder="What the technician does each time." />
+            </Field>
+
+            <div class="form-actions row">
+              <Button type="submit" variant="primary" loading={state.busy}>Add schedule</Button>
             </div>
-            <p e:if={state.errors.every} class="error">{state.errors.every?.[0]}</p>
-          </div>
+          </form>
+        </CardContent>
+      </Card>
 
-          <div class="field">
-            <label for="pm-first">First due</label>
-            <input id="pm-first" type="date" value={form.nextDue} class={[state.errors.nextDue && "is-error"]}>
-            <p e:if={state.errors.nextDue} class="error">{state.errors.nextDue?.[0]}</p>
-          </div>
-
-          <div class="field">
-            <label for="pm-tech">Technician</label>
-            <select id="pm-tech" value={form.assignedTo}>
-              <option value="">Assign when due</option>
-              <option e:for={t of techs} value={t.id}>{t.name}</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="pm-priority">Priority</label>
-            <select id="pm-priority" value={form.priority}>
-              <option e:for={p of PRIORITIES} id={p.key} value={p.key}>{p.label}</option>
-            </select>
-          </div>
-
-          <div class="field is-full">
-            <label for="pm-description">Checklist</label>
-            <textarea id="pm-description" value={form.description} placeholder="What the technician does each time."></textarea>
-          </div>
-
-          <div class="form-actions row field is-full">
-            <button type="submit" class="is-primary" disabled={state.busy}>Add schedule</button>
-          </div>
-        </form>
-      </section>
-
-      <div class="card">
-        <div class="table-wrap">
+      <Card>
+        <Table label="Preventive schedules">
           <table class="pm-table">
             <thead>
               <tr>
-                <th>Task</th>
-                <th>Repeats</th>
-                <th>Current order</th>
-                <th>After that</th>
-                <th>Technician</th>
-                <th>Last done</th>
-                <th></th>
+                <TableHead>Task</TableHead>
+                <TableHead>Repeats</TableHead>
+                <TableHead>Current order</TableHead>
+                <TableHead>After that</TableHead>
+                <TableHead>Technician</TableHead>
+                <TableHead>Last done</TableHead>
+                <TableHead><span class="sr-only">Actions</span></TableHead>
               </tr>
             </thead>
             <tbody>
-              <tr e:for={s of state.list} class={[!s.active && "is-paused"]}>
+              <tr e:for={s of state.list} e:key={(s) => s.id} class={[!s.active && "is-paused"]}>
                 <td>
                   <span class="pm-task">{s.title}</span>
                   <a class="pm-sub" href={`/equipment/${s.assetId}`}>{s.assetName} · {s.line}</a>
@@ -207,12 +198,12 @@ function interval(s: Schedule): string {
                 <td data-label="After that">{s.active ? dueLabel(s.nextDue, today) : "Paused"}</td>
                 <td data-label="Technician">{s.assigneeName ?? "—"}</td>
                 <td data-label="Last done">{s.lastDone ? shortDate(s.lastDone) : "—"}</td>
-                <td class="pm-action"><button class="is-ghost is-sm" onclick={() => onToggle(state, s)}>{s.active ? "Pause" : "Resume"}</button></td>
+                <td class="pm-action"><Button variant="ghost" size="sm" onclick={() => onToggle(state, s)}>{s.active ? "Pause" : "Resume"}</Button></td>
               </tr>
             </tbody>
           </table>
-        </div>
-      </div>
+        </Table>
+      </Card>
     </div>
   </Layout>
 </html>

@@ -35,10 +35,6 @@
   color: var(--ink-soft);
 }
 
-.table-wrap {
-  overflow-x: auto;
-}
-
 @media (max-width: 47.99rem) {
   .pm-table thead {
     position: absolute;
@@ -100,4 +96,8 @@
   display: grid;
   grid-template-columns: 5rem minmax(0, 1fr);
   gap: var(--space-2);
+}
+
+.pm-form .form-actions {
+  grid-column: 1 / -1;
 }
