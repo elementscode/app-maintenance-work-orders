@@ -3,11 +3,11 @@ import { isOverdue, isoDate, addDays, parseIsoDate } from "#app/shared/services/
 
 /** The dashboard's numbers, computed from the live rows so they move with the board. */
 
-export type PriorityCount = {
+export interface PriorityCount {
   id: Priority;
   label: string;
   count: number;
-};
+}
 
 export function openByPriority(orders: Iterable<WorkOrder>): PriorityCount[] {
   let rows = [...orders].filter((wo) => wo.status !== "done");
@@ -60,13 +60,13 @@ export function pmThisMonth(orders: Iterable<WorkOrder>, today: string): PmScore
   return score;
 }
 
-export type Downtime = {
+export interface Downtime {
   id: string;
   name: string;
   line: string;
   hours: number;
   open: boolean;
-};
+}
 
 /** Hours each asset spent down over the last 30 days, from orders flagged asset down. */
 export function downtimeByAsset(orders: Iterable<WorkOrder>, today: string, now: Date): Downtime[] {

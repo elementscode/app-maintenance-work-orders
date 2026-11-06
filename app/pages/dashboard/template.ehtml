@@ -25,10 +25,6 @@ const DOWNTIME_CHART: ChartConfig = {
   hours: { label: "Hours down", color: "var(--accent)" },
 };
 
-function downtimeNote(row: Downtime): string {
-  return `${row.line}${row.open ? " · down now" : ""}`;
-}
-
 function onAsset(rows: Downtime[], index: number) {
   redirect(`/equipment/${rows[index].id}`);
 }
@@ -103,7 +99,7 @@ function onTick(now: { value: Date }) {
                       labels={{ position: "right", formatter: (value) => `${Number(value).toFixed(1)} h` }}
                       categoryAxis={{ tickLine: false, axisLine: false, size: 128 }}
                       margin={{ right: 56 }}
-                      tooltip={{ formatter: (value) => `${Number(value).toFixed(1)} h`, footer: (row) => downtimeNote(row as unknown as Downtime) }}
+                      tooltip={{ formatter: (value) => `${Number(value).toFixed(1)} h`, footer: (row) => `${row.line}${row.open ? " · down now" : ""}` }}
                       onItemClick={(index) => onAsset(downtimeByAsset(orders, today, now.value), index)}
                       label="Downtime hours by asset"
                       class="downtime-chart" />
