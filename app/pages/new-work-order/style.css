@@ -18,7 +18,7 @@
 }
 
 /* The technician and due date pair sits inside the form, so it takes the
-   style package's form grid on a div: two columns, one on a phone. */
+   form grid from @elements/ui on a div: two columns, one on a phone. */
 .new-wo .form.is-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
