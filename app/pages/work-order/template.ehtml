@@ -1,5 +1,17 @@
 import "./style.css";
 import { Badge } from "@elements/ui/badge";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Card, CardAction, CardContent } from "@elements/ui/card";
+import { Checkbox } from "@elements/ui/checkbox";
+import { DatePicker } from "@elements/ui/date-picker";
+import { Empty } from "@elements/ui/empty";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
+import { Label } from "@elements/ui/label";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Select } from "@elements/ui/select";
+import { Textarea } from "@elements/ui/textarea";
 import { LiveView, File, session } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Timer } from "#app/shared/templates/timer";
@@ -178,6 +190,12 @@ function partLabel(p: Part): string {
   return `${p.name} (${p.stock} ${p.unit} on hand)`;
 }
 
+function partItems(stock: LiveView<Part>): { value: string; label: string; disabled: boolean }[] {
+  return stock
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((p) => ({ value: p.id, label: partLabel(p), disabled: p.stock === 0 }));
+}
+
 <html lang="en" class="page-work-order" (
   id: string,
   role: Role,
@@ -232,45 +250,45 @@ function partLabel(p: Part): string {
         </div>
 
         <div e:if={canWork(role, wo)} class="wo-actions-buttons row">
-          <button e:if={wo.status !== "in_progress" && wo.status !== "done"}
-                  class="is-primary is-lg"
-                  disabled={ui.busy}
-                  onclick={() => onAction(ui, "start", wo)}>{wo.secondsSpent > 0 ? "Resume" : "Start"}</button>
-          <button e:if={wo.status === "in_progress"}
-                  class="is-lg"
-                  disabled={ui.busy}
-                  onclick={() => onAction(ui, "pause", wo)}>Pause</button>
-          <button e:if={wo.status === "in_progress" || wo.status === "on_hold"}
-                  class="is-primary is-lg"
-                  disabled={ui.busy}
-                  onclick={() => onAction(ui, "finish", wo)}>Finish</button>
+          <Button e:if={wo.status !== "in_progress" && wo.status !== "done"}
+                  variant="primary"
+                  size="lg"
+                  loading={ui.busy}
+                  onclick={() => onAction(ui, "start", wo)}>{wo.secondsSpent > 0 ? "Resume" : "Start"}</Button>
+          <Button e:if={wo.status === "in_progress"}
+                  size="lg"
+                  loading={ui.busy}
+                  onclick={() => onAction(ui, "pause", wo)}>Pause</Button>
+          <Button e:if={wo.status === "in_progress" || wo.status === "on_hold"}
+                  variant="primary"
+                  size="lg"
+                  loading={ui.busy}
+                  onclick={() => onAction(ui, "finish", wo)}>Finish</Button>
           <Badge e:if={wo.status === "done"} variant="success" dot>Finished {wo.completedAt ? shortDate(wo.completedAt) : ""}</Badge>
         </div>
         <p e:else class="hint">Assigned to {wo.assigneeName}</p>
       </div>
 
-      <p e:if={ui.error} class="callout is-danger" role="alert">{ui.error}</p>
+      <Alert e:if={ui.error} variant="danger" description={ui.error} />
 
       <div class="wo-layout">
         <div class="stack is-lg">
-          <section class="card">
-            <div class="card-head"><h2>What's wrong</h2></div>
-            <div class="card-body">
+          <Card title="What's wrong" level={2}>
+            <CardContent>
               <p e:if={wo.description} class="wo-description">{wo.description}</p>
-              <p e:else class="empty-line">No description.</p>
-            </div>
-          </section>
+              <Empty e:else description="No description." class="wo-empty" />
+            </CardContent>
+          </Card>
 
-          <section class="card">
-            <div class="card-head row">
-              <h2>Photos</h2>
+          <Card title="Photos" level={2}>
+            <CardAction slot="action">
               <label class="button is-sm file-pick">
                 {ui.uploading ? "Uploading…" : "Add photos"}
                 <input type="file" accept="image/*" multiple disabled={ui.uploading} onchange={(e) => onPhotos(e, ui, wo)}>
               </label>
-            </div>
-            <div class="card-body stack is-sm">
-              <p e:if={ui.photoError} class="error" role="alert">{ui.photoError}</p>
+            </CardAction>
+            <CardContent class="stack is-sm">
+              <Alert e:if={ui.photoError} variant="danger" description={ui.photoError} />
               <ul e:if={photos.length > 0} class="photos">
                 <li e:for={photo of photos}>
                   <a href={`/photos/${photo.id}`} target="_blank" rel="noopener">
@@ -278,13 +296,12 @@ function partLabel(p: Part): string {
                   </a>
                 </li>
               </ul>
-              <p e:else class="empty-line">No photos yet.</p>
-            </div>
-          </section>
+              <Empty e:else description="No photos yet." class="wo-empty" />
+            </CardContent>
+          </Card>
 
-          <section class="card">
-            <div class="card-head"><h2>Notes</h2></div>
-            <div class="card-body stack">
+          <Card title="Notes" level={2}>
+            <CardContent class="stack">
               <ul e:if={notes.length > 0} class="notes">
                 <li e:for={note of notes.sort((a, b) => +a.createdAt - +b.createdAt)} class="note">
                   <div class="note-meta row">
@@ -294,25 +311,24 @@ function partLabel(p: Part): string {
                   <p class="note-body">{note.body}</p>
                 </li>
               </ul>
-              <p e:else class="empty-line">No notes yet.</p>
+              <Empty e:else description="No notes yet." class="wo-empty" />
 
               <form class="note-form stack" onsubmit={() => onNote(ui, notes)}>
-                <textarea value={ui.note} placeholder="What did you find, what did you do?" aria-label="New note"></textarea>
+                <Textarea value={ui.note} placeholder="What did you find, what did you do?" attrs={{ "aria-label": "New note" }} />
                 <div class="form-actions row">
-                  <button type="submit" disabled={!ui.note.trim()}>Add note</button>
+                  <Button type="submit" disabled={!ui.note.trim()}>Add note</Button>
                 </div>
               </form>
-            </div>
-          </section>
+            </CardContent>
+          </Card>
         </div>
 
         <div class="stack is-lg">
-          <section e:if={!ui.editing} class="card">
-            <div class="card-head row">
-              <h2>Details</h2>
-              <button e:if={role === "manager"} class="is-ghost is-sm" onclick={() => onEdit(ui, edit, wo)}>Edit</button>
-            </div>
-            <div class="card-body">
+          <Card e:if={!ui.editing} title="Details" level={2}>
+            <CardAction e:if={role === "manager"} slot="action">
+              <Button variant="ghost" size="sm" onclick={() => onEdit(ui, edit, wo)}>Edit</Button>
+            </CardAction>
+            <CardContent>
               <dl class="wo-dl">
                 <dt>Assigned</dt>
                 <dd>{wo.assigneeName ?? "Unassigned"}</dd>
@@ -327,83 +343,70 @@ function partLabel(p: Part): string {
                 <dt e:if={wo.completedAt}>Completed</dt>
                 <dd e:if={wo.completedAt}>{wo.completedAt ? shortDate(wo.completedAt) : ""}</dd>
               </dl>
-            </div>
-          </section>
+            </CardContent>
+          </Card>
 
-          <section e:else class="card">
-            <div class="card-head"><h2>Edit work order</h2></div>
-            <form class="card-body edit-form stack" onsubmit={() => onSave(ui, edit, orders, wo, techs)}>
-              <div class="field">
-                <label for="edit-title">Title</label>
-                <input id="edit-title" value={edit.title} required>
-              </div>
-              <div class="field">
-                <label for="edit-status">Status</label>
-                <select id="edit-status" value={edit.status}>
-                  <option e:for={s of STATUSES} id={s.key} value={s.key}>{s.label}</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="edit-priority">Priority</label>
-                <select id="edit-priority" value={edit.priority}>
-                  <option e:for={p of PRIORITIES} id={p.key} value={p.key}>{p.label}</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="edit-tech">Technician</label>
-                <select id="edit-tech" value={edit.assignedTo}>
-                  <option value="">Unassigned</option>
-                  <option e:for={t of techs} value={t.id}>{t.name}</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="edit-due">Due date</label>
-                <input id="edit-due" type="date" value={edit.dueDate}>
-              </div>
-              <label><input type="checkbox" checked={edit.assetDown}> Asset is down</label>
-              <div class="field">
-                <label for="edit-description">Description</label>
-                <textarea id="edit-description" value={edit.description}></textarea>
-              </div>
-              <div class="form-actions row">
-                <button type="button" class="is-ghost" onclick={() => ui.editing = false}>Cancel</button>
-                <button type="submit" class="is-primary">Save</button>
-              </div>
-            </form>
-          </section>
+          <Card e:else title="Edit work order" level={2}>
+            <CardContent>
+              <form class="edit-form stack" onsubmit={() => onSave(ui, edit, orders, wo, techs)}>
+                <Field label="Title" reserveError={false}>
+                  <Input value={edit.title} required />
+                </Field>
+                <Field label="Status" reserveError={false}>
+                  <NativeSelect value={edit.status} block options={STATUSES.map((s) => ({ value: s.key, label: s.label }))} />
+                </Field>
+                <Field label="Priority" reserveError={false}>
+                  <NativeSelect value={edit.priority} block options={PRIORITIES.map((p) => ({ value: p.key, label: p.label }))} />
+                </Field>
+                <Field label="Technician" reserveError={false}>
+                  <NativeSelect value={edit.assignedTo} block options={[{ value: "", label: "Unassigned" }, ...techs.map((t) => ({ value: t.id, label: t.name }))]} />
+                </Field>
+                <Field label="Due date" reserveError={false}>
+                  <DatePicker value={edit.dueDate} block placeholder="No date" />
+                </Field>
+                <Label><Checkbox checked={edit.assetDown} /> Asset is down</Label>
+                <Field label="Description" reserveError={false}>
+                  <Textarea value={edit.description} />
+                </Field>
+                <div class="form-actions row">
+                  <Button variant="ghost" onclick={() => ui.editing = false}>Cancel</Button>
+                  <Button type="submit" variant="primary">Save</Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
 
-          <section class="card">
-            <div class="card-head"><h2>Parts used</h2></div>
-            <div class="card-body stack">
+          <Card title="Parts used" level={2}>
+            <CardContent class="stack">
               <ul e:if={used.length > 0} class="parts-used">
                 <li e:for={use of used.sort((a, b) => +a.createdAt - +b.createdAt)} class="row">
                   <div class="stack is-xs">
                     <span>{use.qty} {use.unit} · {use.partName}</span>
                     <span class="sku">{use.sku}{use.usedByName ? ` · ${use.usedByName}` : ""}</span>
                   </div>
-                  <button e:if={stock && canWork(role, wo) && wo.status !== "done"}
-                          class="is-ghost is-sm"
-                          aria-label={`Return ${use.partName}`}
-                          onclick={() => onReturnPart(ui, use)}>Return</button>
+                  <Button e:if={stock && canWork(role, wo) && wo.status !== "done"}
+                          variant="ghost"
+                          size="sm"
+                          attrs={{ "aria-label": `Return ${use.partName}` }}
+                          onclick={() => onReturnPart(ui, use)}>Return</Button>
                 </li>
               </ul>
-              <p e:else class="empty-line">No parts used.</p>
+              <Empty e:else description="No parts used." class="wo-empty" />
 
               <form e:if={stock && canWork(role, wo) && wo.status !== "done"}
                     class="part-form"
                     onsubmit={() => onUsePart(ui, wo)}>
-                <select value={ui.partId} aria-label="Part">
-                  <option value="">Pick a part…</option>
-                  <option e:for={p of stock!.sort((a, b) => a.name.localeCompare(b.name))}
-                          value={p.id}
-                          disabled={p.stock === 0}>{partLabel(p)}</option>
-                </select>
-                <input type="number" min="1" step="1" value={ui.qty} aria-label="Quantity">
-                <button type="submit">Use</button>
+                <Select value={ui.partId}
+                        items={partItems(stock!)}
+                        placeholder="Pick a part…"
+                        label="Part"
+                        position="popper" />
+                <Input type="number" value={String(ui.qty)} onValueChange={(v) => ui.qty = Number(v)} attrs={{ min: 1, step: 1, "aria-label": "Quantity" }} />
+                <Button type="submit">Use</Button>
               </form>
-              <p e:if={ui.partError} class="error" role="alert">{ui.partError}</p>
-            </div>
-          </section>
+              <Alert e:if={ui.partError} variant="danger" description={ui.partError} />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
