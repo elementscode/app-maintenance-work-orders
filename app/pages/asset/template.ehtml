@@ -1,5 +1,9 @@
 import "./style.css";
 import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { Empty, EmptyContent } from "@elements/ui/empty";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
 import { Layout } from "#app/shared/templates/layout";
 import { Role } from "#app/shared/services/auth";
 import { AssetRow, HistoryRow } from "#app/shared/services/assets";
@@ -38,7 +42,7 @@ function every(s: Schedule): string {
             <h1>{asset.name}</h1>
             <span class="asset-meta">{asset.building} · {asset.line} · {asset.category}</span>
           </div>
-          <a class="button is-primary" href={`/work-orders/new?asset=${asset.id}`}>Report a problem</a>
+          <Button variant="primary" href={`/work-orders/new?asset=${asset.id}`}>Report a problem</Button>
         </div>
       </div>
 
@@ -61,52 +65,54 @@ function every(s: Schedule): string {
         </div>
       </div>
 
-      <section class="card">
-        <div class="card-head"><h2>Preventive schedules</h2></div>
-        <div class="card-body">
+      <Card title="Preventive schedules" level={2}>
+        <CardContent>
           <ul e:if={plans.length > 0} class="sched-list">
             <li e:for={s of plans} class="row">
               <span><strong>{s.title}</strong> · {every(s)}{s.active ? "" : " · paused"}</span>
               <span class="muted">{s.openOrderDue ? `Open order due ${dueLabelInline(s.openOrderDue, today)}` : `Next ${dueLabelInline(s.nextDue, today)}`}</span>
             </li>
           </ul>
-          <p e:else class="muted">No preventive schedule.<a e:if={role === "manager"} href="/pm"> Add one.</a></p>
-        </div>
-      </section>
+          <Empty e:else description="No preventive schedule.">
+            <EmptyContent e:if={role === "manager"}><a href="/pm">Add one.</a></EmptyContent>
+          </Empty>
+        </CardContent>
+      </Card>
 
-      <section class="card">
-        <div class="card-head"><h2>Work history</h2></div>
-        <div e:if={history.length > 0} class="table-wrap">
-          <table class="history">
-            <thead>
-              <tr>
-                <th>Work order</th>
-                <th>Status</th>
-                <th>Technician</th>
-                <th>Opened</th>
-                <th>Finished</th>
-                <th>Time</th>
-                <th>Parts</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr e:for={h of history}>
-                <td>
-                  <a href={`/work-orders/${h.id}`}>{h.title}</a>
-                  <span class="sub"><span class="num">WO-{h.number}</span>{h.pmScheduleId ? " · preventive" : ""}{h.assetDown ? " · asset down" : ""}</span>
-                </td>
-                <td data-label="Status"><Badge variant={STATUS_BADGE[h.status]}>{STATUS_LABEL[h.status]}</Badge></td>
-                <td data-label="Technician">{h.assigneeName ?? "—"}</td>
-                <td class="nowrap" data-label="Opened">{shortDate(h.createdAt)}</td>
-                <td class="nowrap" data-label="Finished">{h.completedAt ? shortDate(h.completedAt) : "—"}</td>
-                <td class="nowrap" data-label="Time">{h.secondsSpent > 0 ? hours(h.secondsSpent) : "—"}</td>
-                <td data-label="Parts">{h.parts ?? "—"}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div e:else class="card-body"><p class="muted">No work recorded yet.</p></div>
-      </section>
+      <Card title="Work history" level={2}>
+        <CardContent>
+          <Table e:if={history.length > 0} label="Work history">
+            <table class="history">
+              <thead>
+                <tr>
+                  <TableHead>Work order</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Technician</TableHead>
+                  <TableHead>Opened</TableHead>
+                  <TableHead>Finished</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Parts</TableHead>
+                </tr>
+              </thead>
+              <tbody>
+                <tr e:for={h of history} e:key={(h) => h.id}>
+                  <td>
+                    <a href={`/work-orders/${h.id}`}>{h.title}</a>
+                    <span class="sub"><span class="num">WO-{h.number}</span>{h.pmScheduleId ? " · preventive" : ""}{h.assetDown ? " · asset down" : ""}</span>
+                  </td>
+                  <td data-label="Status"><Badge variant={STATUS_BADGE[h.status]}>{STATUS_LABEL[h.status]}</Badge></td>
+                  <td data-label="Technician">{h.assigneeName ?? "—"}</td>
+                  <td class="nowrap" data-label="Opened">{shortDate(h.createdAt)}</td>
+                  <td class="nowrap" data-label="Finished">{h.completedAt ? shortDate(h.completedAt) : "—"}</td>
+                  <td class="nowrap" data-label="Time">{h.secondsSpent > 0 ? hours(h.secondsSpent) : "—"}</td>
+                  <td data-label="Parts">{h.parts ?? "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+          </Table>
+          <Empty e:else description="No work recorded yet." />
+        </CardContent>
+      </Card>
     </div>
   </Layout>
 </html>

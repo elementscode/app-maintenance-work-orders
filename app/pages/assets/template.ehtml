@@ -1,5 +1,10 @@
 import "./style.css";
 import { Badge } from "@elements/ui/badge";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
 import { ValidationError } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Role } from "#app/shared/services/auth";
@@ -54,37 +59,34 @@ function onCreate(state: State, form: AssetForm, reset: () => void) {
     <div class="stack is-lg">
       <div class="assets-head row">
         <h1>Assets</h1>
-        <button e:if={role === "manager"} class="is-primary" onclick={() => state.adding = !state.adding}>{state.adding ? "Close" : "Add asset"}</button>
+        <Button e:if={role === "manager"} variant="primary" onclick={() => state.adding = !state.adding}>{state.adding ? "Close" : "Add asset"}</Button>
       </div>
 
-      <section e:if={state.adding} class="card">
-        <div class="card-head"><h2>New asset</h2></div>
-        <form class="card-body is-grid" onsubmit={() => onCreate(state, form, () => form = emptyForm())}>
-          <div class="field">
-            <label for="a-name">Name</label>
-            <input id="a-name" value={form.name} placeholder="Press 400T #3" class={[state.errors.name && "is-error"]}>
-          </div>
-          <div class="field">
-            <label for="a-category">Category</label>
-            <input id="a-category" value={form.category} placeholder="Press" class={[state.errors.category && "is-error"]}>
-          </div>
-          <div class="field">
-            <label for="a-building">Building</label>
-            <input id="a-building" value={form.building} list="buildings" class={[state.errors.building && "is-error"]}>
-            <datalist id="buildings">
-              <option e:for={b of buildings(state.list)} value={b.id}></option>
-            </datalist>
-          </div>
-          <div class="field">
-            <label for="a-line">Production line</label>
-            <input id="a-line" value={form.line} placeholder="Line 1" class={[state.errors.line && "is-error"]}>
-          </div>
-          <p e:if={Object.keys(state.errors).length > 0} class="error field is-full">Fill in every field.</p>
-          <div class="form-actions row field is-full">
-            <button type="submit" class="is-primary">Add asset</button>
-          </div>
-        </form>
-      </section>
+      <Card e:if={state.adding} title="New asset" level={2}>
+        <CardContent>
+          <form class="is-grid assets-form" onsubmit={() => onCreate(state, form, () => form = emptyForm())}>
+            <Field label="Name" invalid={!!state.errors.name} reserveError={false}>
+              <Input value={form.name} placeholder="Press 400T #3" />
+            </Field>
+            <Field label="Category" invalid={!!state.errors.category} reserveError={false}>
+              <Input value={form.category} placeholder="Press" />
+            </Field>
+            <Field label="Building" invalid={!!state.errors.building} reserveError={false}>
+              <Input value={form.building} attrs={{ list: "buildings" }} />
+              <datalist id="buildings">
+                <option e:for={b of buildings(state.list)} value={b.id}></option>
+              </datalist>
+            </Field>
+            <Field label="Production line" invalid={!!state.errors.line} reserveError={false}>
+              <Input value={form.line} placeholder="Line 1" />
+            </Field>
+            <Alert e:if={Object.keys(state.errors).length > 0} variant="danger" description="Fill in every field." class="assets-form-wide" />
+            <div class="form-actions row assets-form-wide">
+              <Button type="submit" variant="primary">Add asset</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
       <section e:for={b of buildings(state.list)} class="building stack">
         <h2>{b.id}</h2>

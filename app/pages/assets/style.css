@@ -66,3 +66,7 @@
 .building > h2 {
   font-size: var(--text-xl);
 }
+
+.assets-form .assets-form-wide {
+  grid-column: 1 / -1;
+}
