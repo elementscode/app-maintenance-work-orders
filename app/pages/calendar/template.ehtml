@@ -1,6 +1,6 @@
 import "./style.css";
 import { Button } from "@elements/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem, ChangeDetails } from "@elements/ui/toggle-group";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { WorkOrder } from "#app/shared/services/work-orders";
@@ -49,7 +49,7 @@ interface CalendarView {
   day: string;
 }
 
-function onShowDay(view: CalendarView, day: string, details: { cancel(): void }) {
+function onShowDay(view: CalendarView, day: string, details: ChangeDetails) {
   // A day is always in view, so pressing the shown day again keeps it.
   if (!day) {
     details.cancel();
