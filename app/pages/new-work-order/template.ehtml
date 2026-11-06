@@ -1,4 +1,14 @@
 import "./style.css";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Checkbox } from "@elements/ui/checkbox";
+import { DatePicker } from "@elements/ui/date-picker";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
+import { Label } from "@elements/ui/label";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Select } from "@elements/ui/select";
+import { Textarea } from "@elements/ui/textarea";
 import { File, redirect, ValidationError } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Role } from "#app/shared/services/auth";
@@ -35,8 +45,8 @@ function onSubmit(form: RequestForm, ui: Ui, role: Role) {
   }
 }
 
-function buildings(assets: AssetOption[]): string[] {
-  return [...new Set(assets.map((a) => a.building))];
+function assetItems(assets: AssetOption[]): { value: string; label: string; group: string }[] {
+  return assets.map((a) => ({ value: a.id, label: `${a.name} · ${a.line}`, group: a.building }));
 }
 
 <html lang="en" class="page-new-work-order" (
@@ -69,58 +79,39 @@ function buildings(assets: AssetOption[]): string[] {
         <p class="new-wo-lede" e:if={role === "requester"}>Maintenance sees it on the board right away. You can follow it on your requests page.</p>
       </div>
 
-      <p e:if={ui.error} class="callout is-danger" role="alert">{ui.error}</p>
+      <Alert e:if={ui.error} variant="danger" description={ui.error} />
 
-      <div class="field">
-        <label for="asset">Asset</label>
-        <select id="asset" value={form.assetId} class={[ui.errors.assetId && "is-error"]}>
-          <option value="">Pick the machine…</option>
-          <optgroup e:for={b of buildings(assets)} id={b} label={b}>
-            <option e:for={a of assets.filter((x) => x.building === b)} value={a.id}>{a.name} · {a.line}</option>
-          </optgroup>
-        </select>
-        <p e:if={ui.errors.assetId} class="error">{ui.errors.assetId?.[0]}</p>
-      </div>
+      <Field label="Asset" error={ui.errors.assetId?.[0] ?? ""} reserveError={false}>
+        <Select value={form.assetId} items={assetItems(assets)} placeholder="Pick the machine…" position="popper" block />
+      </Field>
 
-      <div class="field">
-        <label for="title">What's wrong?</label>
-        <input id="title" value={form.title} placeholder="Leaking oil at the main cylinder" class={[ui.errors.title && "is-error"]}>
-        <p e:if={ui.errors.title} class="error">{ui.errors.title?.[0]}</p>
-      </div>
+      <Field label="What's wrong?" error={ui.errors.title?.[0] ?? ""} reserveError={false}>
+        <Input value={form.title} placeholder="Leaking oil at the main cylinder" />
+      </Field>
 
-      <div class="field">
-        <label for="description">Details</label>
-        <textarea id="description" value={form.description} placeholder="When did it start, what were you running, anything you already tried."></textarea>
-      </div>
+      <Field label="Details" reserveError={false}>
+        <Textarea value={form.description} placeholder="When did it start, what were you running, anything you already tried." />
+      </Field>
 
-      <div class="field">
-        <label for="priority">Priority</label>
-        <select id="priority" value={form.priority}>
-          <option e:for={p of PRIORITIES} id={p.key} value={p.key}>{p.label}</option>
-        </select>
-      </div>
+      <Field label="Priority" reserveError={false}>
+        <NativeSelect value={form.priority} block options={PRIORITIES.map((p) => ({ value: p.key, label: p.label }))} />
+      </Field>
 
-      <label><input type="checkbox" checked={form.assetDown}> The machine is down</label>
+      <Label><Checkbox checked={form.assetDown} /> The machine is down</Label>
 
       <div e:if={role === "manager"} class="form is-grid">
-        <div class="field">
-          <label for="tech">Technician</label>
-          <select id="tech" value={form.assignedTo}>
-            <option value="">Unassigned</option>
-            <option e:for={t of techs} value={t.id}>{t.name}</option>
-          </select>
-        </div>
+        <Field label="Technician" reserveError={false}>
+          <NativeSelect value={form.assignedTo} block options={[{ value: "", label: "Unassigned" }, ...techs.map((t) => ({ value: t.id, label: t.name }))]} />
+        </Field>
 
-        <div class="field">
-          <label for="due">Due date</label>
-          <input id="due" type="date" value={form.dueDate}>
-        </div>
+        <Field label="Due date" reserveError={false}>
+          <DatePicker value={form.dueDate} block placeholder="No date" />
+        </Field>
 
-        <p class="hint field is-full">With a technician and a date it goes straight to Scheduled.</p>
+        <p class="hint is-full">With a technician and a date it goes straight to Scheduled.</p>
       </div>
 
-      <div class="field">
-        <span class="label">Photos</span>
+      <Field label="Photos" reserveError={false}>
         <label class="button file-pick">
           {form.photos.length > 0 ? "Change photos" : "Add photos"}
           <input id="photos" type="file" accept="image/*" multiple value={form.photos}>
@@ -128,11 +119,11 @@ function buildings(assets: AssetOption[]): string[] {
         <ul e:if={form.photos.length > 0} class="photo-names">
           <li e:for={f of form.photos} id={f.name}>{f.name}</li>
         </ul>
-      </div>
+      </Field>
 
       <div class="form-actions row">
-        <a class="button is-ghost" href={role === "requester" ? "/requests" : "/board"}>Cancel</a>
-        <button type="submit" class="is-primary" disabled={ui.busy}>{ui.busy ? "Sending…" : role === "requester" ? "Send request" : "Create work order"}</button>
+        <Button variant="ghost" href={role === "requester" ? "/requests" : "/board"}>Cancel</Button>
+        <Button type="submit" variant="primary" loading={ui.busy}>{role === "requester" ? "Send request" : "Create work order"}</Button>
       </div>
     </form>
   </Layout>

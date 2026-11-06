@@ -22,23 +22,15 @@
   position: relative;
   overflow: hidden;
   justify-self: start;
+  align-self: flex-start;
 }
 
 /* The file picker is a label styled as a button, so it opts out of the
-   field-label rule it would otherwise match, and the heading above it is a
-   span that takes that rule's look instead. */
+   field-label rule it would otherwise match. */
 .field > label.file-pick {
   display: inline-flex;
   align-items: center;
   margin-bottom: 0;
-}
-
-.field > span.label {
-  display: block;
-  margin-bottom: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--ink);
 }
 
 .file-pick input {

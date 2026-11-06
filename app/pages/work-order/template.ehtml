@@ -400,7 +400,8 @@ function partItems(stock: LiveView<Part>): { value: string; label: string; disab
                         items={partItems(stock!)}
                         placeholder="Pick a part…"
                         label="Part"
-                        position="popper" />
+                        position="popper"
+                        block />
                 <Input type="number" value={String(ui.qty)} onValueChange={(v) => ui.qty = Number(v)} attrs={{ min: 1, step: 1, "aria-label": "Quantity" }} />
                 <Button type="submit">Use</Button>
               </form>
