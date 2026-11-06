@@ -58,9 +58,7 @@
 }
 
 .stock-num {
-  font-variant-numeric: tabular-nums;
   font-weight: var(--weight-semibold);
-  text-align: end;
 }
 
 .stock-num.is-low {
@@ -73,12 +71,12 @@
   justify-content: flex-end;
 }
 
-.receive input {
+.receive .input {
   width: 4.5rem;
 }
 
-.table-wrap {
-  overflow-x: auto;
+.parts-form .form-actions {
+  grid-column: 1 / -1;
 }
 
 .parts-filter {
@@ -88,5 +86,13 @@
 @media (max-width: 40rem) {
   .stock-table .hide-sm {
     display: none;
+  }
+
+  .stock-table td:first-child {
+    white-space: normal;
+  }
+
+  .receive .input {
+    width: 3.5rem;
   }
 }
