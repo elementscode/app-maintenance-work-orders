@@ -1,4 +1,4 @@
-import { test, equal, sql, ForbiddenError, ValidationError } from "@elements/app";
+import { test, equal, ForbiddenError, ValidationError, db } from "@elements/app";
 import { seedPlant, loginAs, throwsA } from "#app/shared/testing";
 import { parts, createPart } from "#app/shared/services/work-orders";
 import { lowStock, suggestedOrder } from "./template";
@@ -9,11 +9,11 @@ test("parts", () => {
     loginAs(plant.tech);
     equal(lowStock(parts.view()).some((p) => p.id === plant.part), false);
 
-    sql(`
+    db.query`
       update parts
       set stock = 2
       where id = ${plant.part}
-    `);
+    `;
 
     let low = lowStock(parts.view()).filter((p) => p.id === plant.part);
     equal(low.map((p) => p.sku), [plant.sku]);
@@ -36,8 +36,8 @@ test("parts", () => {
 
     loginAs(plant.manager);
     equal(await throwsA(() => createPart(part), ValidationError), "");
-    equal(sql<{ n: number }>(`select count(*)::int as n from parts where sku = ${sku}`).firstOrThrow().n, 0);
+    equal(db.query<{ n: number }>`select count(*)::int as n from parts where sku = ${sku}`.firstOrThrow().n, 0);
     createPart({ ...part, sku });
-    equal(sql<{ n: number }>(`select count(*)::int as n from parts where sku = ${sku}`).firstOrThrow().n, 1);
+    equal(db.query<{ n: number }>`select count(*)::int as n from parts where sku = ${sku}`.firstOrThrow().n, 1);
   });
 });

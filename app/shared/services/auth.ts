@@ -1,4 +1,4 @@
-import { sql, session, AuthError, ForbiddenError, redirect } from "@elements/app";
+import { session, AuthError, ForbiddenError, redirect, db } from "@elements/app";
 
 export type Role = "manager" | "technician" | "requester";
 
@@ -63,7 +63,7 @@ export function requirePageRole(...roles: Role[]): { userId: string; role: Role 
 
 /** The seeded accounts, shown on the sign-in page. Empty on a database without the demo seed. */
 export function demoLogins(): DemoLogin[] {
-  return sql<DemoLogin>(`
+  return db.query<DemoLogin>`
     select
       email,
       name,
@@ -73,7 +73,7 @@ export function demoLogins(): DemoLogin[] {
     order by
       role,
       name
-  `).all();
+  `.all();
 }
 
 /** @rpc */
@@ -84,7 +84,7 @@ export function signin(email: string, password: string): string {
     throw new AuthError("enter your email and password");
   }
 
-  let user = sql<{ id: string; name: string; role: Role }>(`
+  let user = db.query<{ id: string; name: string; role: Role }>`
     select
       id,
       name,
@@ -93,7 +93,7 @@ export function signin(email: string, password: string): string {
     where
       email = ${address}
       and passwordHash = crypt(${password}, passwordHash)
-  `).firstOrThrow(new AuthError("invalid email or password"));
+  `.firstOrThrow(new AuthError("invalid email or password"));
 
   session.login({
     userId: user.id,

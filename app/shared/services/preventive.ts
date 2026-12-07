@@ -1,4 +1,4 @@
-import { sql, tx, ValidationError, NotFoundError } from "@elements/app";
+import { ValidationError, NotFoundError, db } from "@elements/app";
 import { requireRole } from "#app/shared/services/auth";
 import { Priority, PRIORITIES } from "#app/shared/services/work-orders";
 import { plantToday } from "#app/shared/services/plant";
@@ -37,7 +37,7 @@ export interface ScheduleForm {
 }
 
 export function schedules(assetId: string | null = null): Schedule[] {
-  return sql<Schedule>(`
+  return db.query<Schedule>`
     select
       s.id,
       s.assetId,
@@ -81,7 +81,7 @@ export function schedules(assetId: string | null = null): Schedule[] {
       s.active desc,
       s.nextDue,
       a.name
-  `).all();
+  `.all();
 }
 
 /**
@@ -91,8 +91,8 @@ export function schedules(assetId: string | null = null): Schedule[] {
  * pile up duplicates. Returns how many orders it created.
  */
 export function generateDueWork(today: string = plantToday()): number {
-  return tx(() => {
-    let due = sql<{ id: string; assetId: string; title: string; description: string; priority: string; assignedTo: string | null; nextDue: string }>(`
+  return db.tx(() => {
+    let due = db.query<{ id: string; assetId: string; title: string; description: string; priority: string; assignedTo: string | null; nextDue: string }>`
       select
         s.id,
         s.assetId,
@@ -113,10 +113,10 @@ export function generateDueWork(today: string = plantToday()): number {
             and w.status <> 'done'
         )
       for update skip locked
-    `).all();
+    `.all();
 
     for (let s of due) {
-      sql(`
+      db.query`
         insert into workOrders (
           assetId,
           title,
@@ -136,13 +136,13 @@ export function generateDueWork(today: string = plantToday()): number {
           ${s.id},
           ${s.nextDue}::date
         )
-      `);
+      `;
 
-      sql(`
+      db.query`
         update pmSchedules
         set nextDue = nextDue + every * case when unit = 'weeks' then 7 else 1 end
         where id = ${s.id}
-      `);
+      `;
     }
 
     return due.length;
@@ -182,7 +182,7 @@ export function createSchedule(form: ScheduleForm): Schedule[] {
   requireRole("manager");
   validate(form);
 
-  sql(`
+  db.query`
     insert into pmSchedules (
       assetId,
       title,
@@ -202,7 +202,7 @@ export function createSchedule(form: ScheduleForm): Schedule[] {
       ${form.nextDue}::date,
       ${form.assignedTo || null}
     )
-  `);
+  `;
 
   generateDueWork();
 
@@ -213,12 +213,12 @@ export function createSchedule(form: ScheduleForm): Schedule[] {
 export function setScheduleActive(id: string, active: boolean): Schedule[] {
   requireRole("manager");
 
-  sql<{ id: string }>(`
+  db.query<{ id: string }>`
     update pmSchedules
     set active = ${active}
     where id = ${id}
     returning id
-  `).firstOrThrow(new NotFoundError("schedule not found"));
+  `.firstOrThrow(new NotFoundError("schedule not found"));
 
   if (active) {
     generateDueWork();

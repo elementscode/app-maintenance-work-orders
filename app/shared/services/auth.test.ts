@@ -1,9 +1,9 @@
-import { test, equal, sql, session, AuthError } from "@elements/app";
+import { test, equal, session, AuthError, db } from "@elements/app";
 import { throwsA } from "#app/shared/testing";
 import { signin, homeFor } from "./auth";
 
 test("signin", async () => {
-  sql(`
+  db.query`
     insert into users (
       email,
       name,
@@ -15,7 +15,7 @@ test("signin", async () => {
       'technician',
       crypt('right-password', genSalt('bf', 4))
     )
-  `);
+  `;
 
   test("the right password signs in and lands on the role's home", async () => {
     equal(signin(" Tess@Test.Plant ", "right-password"), "/today");

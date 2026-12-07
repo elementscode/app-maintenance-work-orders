@@ -1,15 +1,15 @@
-import { test, equal, sql } from "@elements/app";
+import { test, equal, db } from "@elements/app";
 import { seedPlant } from "#app/shared/testing";
 import { generateDueWork, LEAD_DAYS } from "./preventive";
 
 /** Adds a schedule and pauses the ones already in the plant, so each count below is this test's alone. */
 function schedule(assetId: string, nextDue: string, every = 2, unit = "weeks"): string {
-  sql(`
+  db.query`
     update pmSchedules
     set active = false
-  `);
+  `;
 
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into pmSchedules (
       assetId,
       title,
@@ -24,25 +24,25 @@ function schedule(assetId: string, nextDue: string, every = 2, unit = "weeks"): 
       ${nextDue}::date
     )
     returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
 
 function ordersFor(scheduleId: string): { status: string; dueDate: string }[] {
-  return sql<{ status: string; dueDate: string }>(`
+  return db.query<{ status: string; dueDate: string }>`
     select
       status,
       to_char(dueDate, 'YYYY-MM-DD') as dueDate
     from workOrders
     where pmScheduleId = ${scheduleId}
-  `).all();
+  `.all();
 }
 
 function nextDue(scheduleId: string): string {
-  return sql<{ nextDue: string }>(`
+  return db.query<{ nextDue: string }>`
     select to_char(nextDue, 'YYYY-MM-DD') as nextDue
     from pmSchedules
     where id = ${scheduleId}
-  `).firstOrThrow().nextDue;
+  `.firstOrThrow().nextDue;
 }
 
 test("preventive schedules", () => {
@@ -71,11 +71,11 @@ test("preventive schedules", () => {
     equal(generateDueWork("2026-10-06"), 0);
     equal(ordersFor(id).length, 1);
 
-    sql(`
+    db.query`
       update workOrders
       set status = 'done'
       where pmScheduleId = ${id}
-    `);
+    `;
 
     equal(generateDueWork("2026-10-06"), 1);
     equal(ordersFor(id).map((o) => o.dueDate).sort(), ["2026-10-06", "2026-10-09"]);
@@ -85,11 +85,11 @@ test("preventive schedules", () => {
     let plant = seedPlant();
     let id = schedule(plant.asset, "2026-10-06");
 
-    sql(`
+    db.query`
       update pmSchedules
       set active = false
       where id = ${id}
-    `);
+    `;
 
     equal(generateDueWork("2026-10-06"), 0);
   });

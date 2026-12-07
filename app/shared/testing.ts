@@ -1,4 +1,4 @@
-import { sql, session } from "@elements/app";
+import { session, db } from "@elements/app";
 import { Role } from "#app/shared/services/auth";
 
 /** A small plant for tests, added beside the demo seed; tests scope to its ids. */
@@ -13,7 +13,7 @@ export interface Plant {
 }
 
 function user(name: string, role: Role, tag: string): string {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into users (
       email,
       name,
@@ -26,7 +26,7 @@ function user(name: string, role: Role, tag: string): string {
       'not-a-hash'
     )
     returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
 
 export function seedPlant(): Plant {
@@ -34,7 +34,7 @@ export function seedPlant(): Plant {
   let tag = crypto.randomUUID().slice(0, 8);
   let sku = `T-${tag}`;
 
-  let asset = sql<{ id: string }>(`
+  let asset = db.query<{ id: string }>`
     insert into assets (
       name,
       building,
@@ -47,9 +47,9 @@ export function seedPlant(): Plant {
       'Press'
     )
     returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 
-  let part = sql<{ id: string }>(`
+  let part = db.query<{ id: string }>`
     insert into parts (
       sku,
       name,
@@ -62,7 +62,7 @@ export function seedPlant(): Plant {
       2
     )
     returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 
   return {
     manager: user("Mia Manager", "manager", tag),
@@ -76,13 +76,13 @@ export function seedPlant(): Plant {
 }
 
 export function loginAs(userId: string) {
-  let u = sql<{ name: string; role: Role }>(`
+  let u = db.query<{ name: string; role: Role }>`
     select
       name,
       role
     from users
     where id = ${userId}
-  `).firstOrThrow();
+  `.firstOrThrow();
 
   session.login({
     userId,
@@ -92,7 +92,7 @@ export function loginAs(userId: string) {
 }
 
 export function workOrder(plant: Plant, fields: { status?: string; assignedTo?: string | null; requestedBy?: string | null; dueDate?: string | null; pmScheduleId?: string | null } = {}): string {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into workOrders (
       assetId,
       title,
@@ -111,7 +111,7 @@ export function workOrder(plant: Plant, fields: { status?: string; assignedTo?: 
       ${fields.pmScheduleId ?? null}
     )
     returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
 
 /** Runs `fn` and reports whether it threw an error of the given class. */

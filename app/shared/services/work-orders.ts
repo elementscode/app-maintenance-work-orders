@@ -2,11 +2,11 @@ import {
   LiveTable,
   File,
   sql,
-  tx,
   session,
   ForbiddenError,
   NotFoundError,
   ValidationError,
+  db,
 } from "@elements/app";
 import { requireRole } from "#app/shared/services/auth";
 
@@ -98,7 +98,7 @@ export interface Person {
 }
 
 function selectWorkOrders(p: Partial<WorkOrder>) {
-  return sql<WorkOrder>(`
+  return sql`
     select
       w.id,
       w.number,
@@ -132,11 +132,11 @@ function selectWorkOrders(p: Partial<WorkOrder>) {
       and (${p.requestedBy ?? null}::uuid is null or w.requestedBy = ${p.requestedBy ?? null}::uuid)
       and (${p.assetId ?? null}::uuid is null or w.assetId = ${p.assetId ?? null}::uuid)
     order by w.number
-  `);
+  `;
 }
 
 export function getWorkOrder(id: string): WorkOrder {
-  return selectWorkOrders({ id }).firstOrThrow(new NotFoundError("work order not found"));
+  return db.query<WorkOrder>(selectWorkOrders({ id })).firstOrThrow(new NotFoundError("work order not found"));
 }
 
 /**
@@ -145,7 +145,7 @@ export function getWorkOrder(id: string): WorkOrder {
  * leaving done clears it.
  */
 export function applyStatus(id: string, status: Status) {
-  sql(`
+  db.query`
     update workOrders
     set
       status = ${status},
@@ -157,7 +157,7 @@ export function applyStatus(id: string, status: Status) {
       timerStartedAt = case when ${status} = 'in_progress' then timerStartedAt else null end,
       completedAt = case when ${status} = 'done' then coalesce(completedAt, now()) else null end
     where id = ${id}
-  `);
+  `;
 }
 
 /** Managers see everything, technicians work any order, requesters see their own. */
@@ -201,8 +201,8 @@ export let workOrders: LiveTable<WorkOrder> = new LiveTable<WorkOrder>({
       throw new ValidationError("a work order needs a title");
     }
 
-    return tx(() => {
-      sql(`
+    return db.tx(() => {
+      db.query`
         update workOrders
         set
           title = ${item.title.trim()},
@@ -212,7 +212,7 @@ export let workOrders: LiveTable<WorkOrder> = new LiveTable<WorkOrder>({
           dueDate = ${item.dueDate || null}::date,
           assetDown = ${item.assetDown}
         where id = ${item.id}
-      `);
+      `;
 
       applyStatus(item.id, item.status);
 
@@ -226,7 +226,7 @@ export let workOrders: LiveTable<WorkOrder> = new LiveTable<WorkOrder>({
 });
 
 export let woNotes: LiveTable<Note> = new LiveTable<Note>({
-  select: (p) => sql<Note>(`
+  select: (p) => sql`
     select
       n.id,
       n.workOrderId,
@@ -238,7 +238,7 @@ export let woNotes: LiveTable<Note> = new LiveTable<Note>({
     left join users u on u.id = n.authorId
     where n.workOrderId = ${p.workOrderId ?? null}
     order by n.createdAt
-  `),
+  `,
 
   insert: (item) => {
     requireRole();
@@ -249,7 +249,7 @@ export let woNotes: LiveTable<Note> = new LiveTable<Note>({
       throw new ValidationError("write a note first");
     }
 
-    sql(`
+    db.query`
       insert into woNotes (
         id,
         workOrderId,
@@ -261,7 +261,7 @@ export let woNotes: LiveTable<Note> = new LiveTable<Note>({
         ${session.getOrThrow("userId")},
         ${body}
       )
-    `);
+    `;
 
     return {
       id: item.id!,
@@ -283,7 +283,7 @@ export let woNotes: LiveTable<Note> = new LiveTable<Note>({
 });
 
 export let woParts: LiveTable<PartUse> = new LiveTable<PartUse>({
-  select: (p) => sql<PartUse>(`
+  select: (p) => sql`
     select
       u.id,
       u.workOrderId,
@@ -299,7 +299,7 @@ export let woParts: LiveTable<PartUse> = new LiveTable<PartUse>({
     left join users b on b.id = u.usedBy
     where u.workOrderId = ${p.workOrderId ?? null}
     order by u.createdAt
-  `),
+  `,
 
   insert: () => {
     throw new ForbiddenError("use usePart");
@@ -315,7 +315,7 @@ export let woParts: LiveTable<PartUse> = new LiveTable<PartUse>({
 });
 
 export let woPhotos: LiveTable<Photo> = new LiveTable<Photo>({
-  select: (p) => sql<Photo>(`
+  select: (p) => sql`
     select
       id,
       workOrderId,
@@ -325,7 +325,7 @@ export let woPhotos: LiveTable<Photo> = new LiveTable<Photo>({
     from woPhotos
     where workOrderId = ${p.workOrderId ?? null}
     order by createdAt
-  `),
+  `,
 
   insert: () => {
     throw new ForbiddenError("use uploadPhotos");
@@ -341,7 +341,7 @@ export let woPhotos: LiveTable<Photo> = new LiveTable<Photo>({
 });
 
 export let parts: LiveTable<Part> = new LiveTable<Part>({
-  select: () => sql<Part>(`
+  select: () => sql`
     select
       id,
       sku,
@@ -351,7 +351,7 @@ export let parts: LiveTable<Part> = new LiveTable<Part>({
       reorderAt
     from parts
     order by name
-  `),
+  `,
 
   insert: () => {
     throw new ForbiddenError();
@@ -367,14 +367,14 @@ export let parts: LiveTable<Part> = new LiveTable<Part>({
 });
 
 export function technicians(): Person[] {
-  return sql<Person>(`
+  return db.query<Person>`
     select
       id,
       name
     from users
     where role = 'technician'
     order by name
-  `).all();
+  `.all();
 }
 
 export interface AssetOption {
@@ -385,7 +385,7 @@ export interface AssetOption {
 }
 
 export function assetOptions(): AssetOption[] {
-  return sql<AssetOption>(`
+  return db.query<AssetOption>`
     select
       id,
       name,
@@ -396,7 +396,7 @@ export function assetOptions(): AssetOption[] {
       building,
       line,
       name
-  `).all();
+  `.all();
 }
 
 export interface RequestForm {
@@ -427,7 +427,7 @@ function checkPhotos(files: File[]) {
 
 function storePhotos(workOrderId: string, files: File[]) {
   for (let f of files) {
-    sql(`
+    db.query`
       insert into woPhotos (
         workOrderId,
         uploadedBy,
@@ -443,7 +443,7 @@ function storePhotos(workOrderId: string, files: File[]) {
         ${f.size},
         ${f.data}
       )
-    `);
+    `;
   }
 }
 
@@ -472,8 +472,8 @@ export function createWorkOrder(form: RequestForm): string {
 
   let planned = role === "manager" && !!form.assignedTo && !!form.dueDate;
 
-  return tx(() => {
-    let row = sql<{ id: string }>(`
+  return db.tx(() => {
+    let row = db.query<{ id: string }>`
       insert into workOrders (
         assetId,
         title,
@@ -496,7 +496,7 @@ export function createWorkOrder(form: RequestForm): string {
         ${form.assetDown}
       )
       returning id
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     storePhotos(row.id, form.photos ?? []);
 
@@ -523,7 +523,7 @@ export function startWork(id: string) {
     throw new ValidationError("this work order is already done");
   }
 
-  sql(`
+  db.query`
     update workOrders
     set
       status = 'in_progress',
@@ -532,7 +532,7 @@ export function startWork(id: string) {
       assignedTo = coalesce(assignedTo, ${session.getOrThrow("userId")}),
       dueDate = coalesce(dueDate, current_date)
     where id = ${id}
-  `);
+  `;
 }
 
 /** @rpc */
@@ -556,27 +556,27 @@ export function usePart(workOrderId: string, partId: string, qty: number) {
     throw new ValidationError("quantity must be a whole number above zero");
   }
 
-  tx(() => {
-    let part = sql<{ name: string; stock: number }>(`
+  db.tx(() => {
+    let part = db.query<{ name: string; stock: number }>`
       select
         name,
         stock
       from parts
       where id = ${partId}
       for update
-    `).firstOrThrow(new NotFoundError("part not found"));
+    `.firstOrThrow(new NotFoundError("part not found"));
 
     if (part.stock < qty) {
       throw new ValidationError(`only ${part.stock} ${part.name} in stock`);
     }
 
-    sql(`
+    db.query`
       update parts
       set stock = stock - ${qty}
       where id = ${partId}
-    `);
+    `;
 
-    sql(`
+    db.query`
       insert into woParts (
         workOrderId,
         partId,
@@ -588,35 +588,35 @@ export function usePart(workOrderId: string, partId: string, qty: number) {
         ${qty},
         ${session.getOrThrow("userId")}
       )
-    `);
+    `;
   });
 }
 
 /** Undoes a part entry and puts the stock back on the shelf. */
 /** @rpc */
 export function returnPart(partUseId: string) {
-  let use = sql<{ workOrderId: string; partId: string; qty: number }>(`
+  let use = db.query<{ workOrderId: string; partId: string; qty: number }>`
     select
       workOrderId,
       partId,
       qty
     from woParts
     where id = ${partUseId}
-  `).firstOrThrow(new NotFoundError("part entry not found"));
+  `.firstOrThrow(new NotFoundError("part entry not found"));
 
   technicianWorkOrder(use.workOrderId);
 
-  tx(() => {
-    sql(`
+  db.tx(() => {
+    db.query`
       delete from woParts
       where id = ${partUseId}
-    `);
+    `;
 
-    sql(`
+    db.query`
       update parts
       set stock = stock + ${use.qty}
       where id = ${use.partId}
-    `);
+    `;
   });
 }
 
@@ -631,12 +631,12 @@ export function uploadPhotos(form: { workOrderId: string; files: File[] }) {
 
   checkPhotos(form.files);
 
-  tx(() => storePhotos(form.workOrderId, form.files));
+  db.tx(() => storePhotos(form.workOrderId, form.files));
 }
 
 /** The bytes behind a photo, for the serve route. */
 export function photoBytes(id: string): { contentType: string; data: Buffer; requestedBy: string | null } {
-  return sql<{ contentType: string; data: Buffer; requestedBy: string | null }>(`
+  return db.query<{ contentType: string; data: Buffer; requestedBy: string | null }>`
     select
       p.contentType,
       p.data,
@@ -644,7 +644,7 @@ export function photoBytes(id: string): { contentType: string; data: Buffer; req
     from woPhotos p
     join workOrders w on w.id = p.workOrderId
     where p.id = ${id}
-  `).firstOrThrow(new NotFoundError("photo not found"));
+  `.firstOrThrow(new NotFoundError("photo not found"));
 }
 
 export function isImageType(type: string): boolean {
@@ -660,12 +660,12 @@ export function receiveStock(partId: string, qty: number) {
     throw new ValidationError("quantity must be a whole number above zero");
   }
 
-  sql<{ id: string }>(`
+  db.query<{ id: string }>`
     update parts
     set stock = stock + ${qty}
     where id = ${partId}
     returning id
-  `).firstOrThrow(new NotFoundError("part not found"));
+  `.firstOrThrow(new NotFoundError("part not found"));
 }
 
 export interface PartForm {
@@ -697,11 +697,11 @@ export function createPart(form: PartForm) {
     errors.reorderAt = ["zero or more"];
   }
 
-  let taken = !sql(`
+  let taken = !db.query`
     select 1
     from parts
     where sku = ${form.sku.trim()}
-  `).empty();
+  `.empty();
 
   if (taken) {
     errors.sku = ["that SKU already exists"];
@@ -711,7 +711,7 @@ export function createPart(form: PartForm) {
     throw new ValidationError(errors);
   }
 
-  sql(`
+  db.query`
     insert into parts (
       sku,
       name,
@@ -725,7 +725,7 @@ export function createPart(form: PartForm) {
       ${Number(form.stock)},
       ${Number(form.reorderAt)}
     )
-  `);
+  `;
 }
 
 /** @rpc */
@@ -736,10 +736,10 @@ export function setReorderPoint(partId: string, reorderAt: number) {
     throw new ValidationError("reorder point must be zero or more");
   }
 
-  sql<{ id: string }>(`
+  db.query<{ id: string }>`
     update parts
     set reorderAt = ${reorderAt}
     where id = ${partId}
     returning id
-  `).firstOrThrow(new NotFoundError("part not found"));
+  `.firstOrThrow(new NotFoundError("part not found"));
 }

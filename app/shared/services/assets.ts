@@ -1,4 +1,4 @@
-import { sql, ValidationError, NotFoundError } from "@elements/app";
+import { ValidationError, NotFoundError, db } from "@elements/app";
 import { requireRole } from "#app/shared/services/auth";
 
 export interface AssetRow {
@@ -36,7 +36,7 @@ export interface HistoryRow {
 }
 
 export function assetRows(): AssetRow[] {
-  return sql<AssetRow>(`
+  return db.query<AssetRow>`
     select
       a.id,
       a.name,
@@ -75,7 +75,7 @@ export function assetRows(): AssetRow[] {
       a.building,
       a.line,
       a.name
-  `).all();
+  `.all();
 }
 
 export function assetById(id: string): AssetRow {
@@ -84,7 +84,7 @@ export function assetById(id: string): AssetRow {
 
 /** Every work order the asset has had, newest first, with the parts each used. */
 export function assetHistory(assetId: string): HistoryRow[] {
-  return sql<HistoryRow>(`
+  return db.query<HistoryRow>`
     select
       w.id,
       w.number,
@@ -108,7 +108,7 @@ export function assetHistory(assetId: string): HistoryRow[] {
     where w.assetId = ${assetId}
     order by
       coalesce(w.completedAt, w.createdAt) desc
-  `).all();
+  `.all();
 }
 
 /** @rpc */
@@ -126,7 +126,7 @@ export function createAsset(form: AssetForm): AssetRow[] {
     throw new ValidationError(errors);
   }
 
-  sql(`
+  db.query`
     insert into assets (
       name,
       building,
@@ -138,7 +138,7 @@ export function createAsset(form: AssetForm): AssetRow[] {
       ${form.line.trim()},
       ${form.category.trim()}
     )
-  `);
+  `;
 
   return assetRows();
 }

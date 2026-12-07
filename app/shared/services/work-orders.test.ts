@@ -1,4 +1,4 @@
-import { test, equal, assert, sql, ForbiddenError, ValidationError, AuthError } from "@elements/app";
+import { test, equal, assert, ForbiddenError, ValidationError, AuthError, db } from "@elements/app";
 import { seedPlant, loginAs, workOrder, throwsA } from "#app/shared/testing";
 import {
   workOrders,
@@ -14,11 +14,11 @@ import {
 } from "./work-orders";
 
 function stock(partId: string): number {
-  return sql<{ stock: number }>(`
+  return db.query<{ stock: number }>`
     select stock
     from parts
     where id = ${partId}
-  `).firstOrThrow().stock;
+  `.firstOrThrow().stock;
 }
 
 test("work orders", async () => {
@@ -97,11 +97,11 @@ test("work orders", async () => {
     equal(started.status, "in_progress");
     assert(started.timerStartedAt !== null, "timer should be running");
 
-    sql(`
+    db.query`
       update workOrders
       set timerStartedAt = now() - interval '10 minutes'
       where id = ${id}
-    `);
+    `;
 
     pauseWork(id);
     let paused = getWorkOrder(id);
@@ -143,11 +143,11 @@ test("work orders", async () => {
     usePart(id, plant.part, 3);
     equal(stock(plant.part), 2);
 
-    let use = sql<{ id: string }>(`
+    let use = db.query<{ id: string }>`
       select id
       from woParts
       where workOrderId = ${id}
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     returnPart(use.id);
     equal(stock(plant.part), 5);

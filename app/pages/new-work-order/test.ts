@@ -1,4 +1,4 @@
-import { test, equal, File, ValidationError, sql } from "@elements/app";
+import { test, equal, File, ValidationError, db } from "@elements/app";
 import { seedPlant, loginAs, throwsA } from "#app/shared/testing";
 import { createWorkOrder, RequestForm } from "#app/shared/services/work-orders";
 
@@ -31,11 +31,11 @@ test("new work order", () => {
     loginAs(plant.requester);
 
     let id = createWorkOrder(form(plant.asset, [file("belt.jpg", "image/jpeg")]));
-    equal(sql<{ n: number }>(`
+    equal(db.query<{ n: number }>`
       select count(*)::int as n
       from woPhotos
       where workOrderId = ${id}
-    `).firstOrThrow().n, 1);
+    `.firstOrThrow().n, 1);
   });
 
   test("anything but a photo is refused, and nothing is saved", async () => {
@@ -43,6 +43,6 @@ test("new work order", () => {
     loginAs(plant.requester);
 
     equal(await throwsA(() => createWorkOrder(form(plant.asset, [file("evil.html", "text/html")])), ValidationError), "");
-    equal(sql<{ n: number }>(`select count(*)::int as n from workOrders where assetId = ${plant.asset}`).firstOrThrow().n, 0);
+    equal(db.query<{ n: number }>`select count(*)::int as n from workOrders where assetId = ${plant.asset}`.firstOrThrow().n, 0);
   });
 });

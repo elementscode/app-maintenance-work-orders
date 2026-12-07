@@ -1,4 +1,4 @@
-import { test, equal, sql } from "@elements/app";
+import { test, equal, db } from "@elements/app";
 import { seedPlant } from "#app/shared/testing";
 import { demoLogins } from "#app/shared/services/auth";
 
@@ -8,11 +8,11 @@ test("signin page", () => {
     let before = demoLogins().map((l) => l.name);
     equal(before.includes("Mia Manager"), false);
 
-    sql(`
+    db.query`
       update users
       set isDemo = true
       where id = ${plant.manager}
-    `);
+    `;
 
     let after = demoLogins().map((l) => l.name);
     equal(after.length, before.length + 1);

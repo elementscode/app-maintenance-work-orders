@@ -1,4 +1,4 @@
-import { test, equal, sql, ForbiddenError } from "@elements/app";
+import { test, equal, ForbiddenError, db } from "@elements/app";
 import { seedPlant, loginAs, workOrder, throwsA } from "#app/shared/testing";
 import { woNotes, canSee, getWorkOrder } from "#app/shared/services/work-orders";
 
@@ -13,13 +13,13 @@ test("work order page", () => {
       authorId: plant.manager,
     });
 
-    let note = sql<{ authorId: string; body: string }>(`
+    let note = db.query<{ authorId: string; body: string }>`
       select
         authorId,
         body
       from woNotes
       where workOrderId = ${id}
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(note, { authorId: plant.tech, body: "Found a cracked hose." });
   });
