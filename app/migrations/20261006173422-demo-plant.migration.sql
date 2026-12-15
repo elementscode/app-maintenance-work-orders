@@ -11,15 +11,15 @@ select
   v.email,
   v.name,
   v.role::userRole,
-  crypt('wrenchloft', genSalt('bf', 12)),
+  crypt('demo', genSalt('bf', 12)),
   true
 from (values
-  ('dana@wrenchloft.test', 'Dana Reyes', 'manager'),
-  ('marcus@wrenchloft.test', 'Marcus Lee', 'technician'),
-  ('priya@wrenchloft.test', 'Priya Shah', 'technician'),
-  ('tom@wrenchloft.test', 'Tom Becker', 'technician'),
-  ('alice@wrenchloft.test', 'Alice Ng', 'requester'),
-  ('sam@wrenchloft.test', 'Sam Ortiz', 'requester')
+  ('dana@example.com', 'Dana Reyes', 'manager'),
+  ('marcus@example.com', 'Marcus Lee', 'technician'),
+  ('priya@example.com', 'Priya Shah', 'technician'),
+  ('tom@example.com', 'Tom Becker', 'technician'),
+  ('alice@example.com', 'Alice Ng', 'requester'),
+  ('sam@example.com', 'Sam Ortiz', 'requester')
 ) as v(email, name, role);
 
 insert into assets (
@@ -83,15 +83,15 @@ select
   (now() at time zone 'America/Los_Angeles')::date + v.dueIn,
   t.id
 from (values
-  ('Press 400T #1', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 2, 'weeks', 10, 'marcus@wrenchloft.test'),
-  ('Press 400T #2', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 2, 'weeks', 16, 'marcus@wrenchloft.test'),
-  ('Robotic Welder W-12', 'Tip dress and cable check', 'Dress tips, replace caps if worn, inspect weld cables for wear.', 'medium', 1, 'weeks', 9, 'priya@wrenchloft.test'),
-  ('Air Compressor AC-1', 'Replace intake filter', 'Swap intake filter, drain condensate, log hours.', 'low', 30, 'days', 30, 'tom@wrenchloft.test'),
-  ('Palletizer PZ-1', 'Lube chain and bearings', 'Grease all zerks, oil lift chain, check tension.', 'medium', 3, 'weeks', 24, 'tom@wrenchloft.test'),
-  ('Filler F-300', 'Nozzle clean and O-rings', 'Clean all 12 nozzles, replace O-rings, verify fill weights.', 'medium', 1, 'weeks', 7, 'priya@wrenchloft.test'),
-  ('Forklift FL-07', 'Weekly safety inspection', 'Forks, chains, brakes, horn, lights, fluid levels.', 'medium', 1, 'weeks', 5, 'tom@wrenchloft.test'),
-  ('Conveyor C-21', 'Belt and roller inspection', 'Check belt tracking and splice, spin rollers, inspect gearbox oil.', 'low', 4, 'weeks', 4, 'marcus@wrenchloft.test'),
-  ('Chiller CH-2', 'Condenser coil clean', 'Wash condenser coils, check refrigerant pressures and amps.', 'low', 12, 'weeks', 40, 'tom@wrenchloft.test')
+  ('Press 400T #1', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 2, 'weeks', 10, 'marcus@example.com'),
+  ('Press 400T #2', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 2, 'weeks', 16, 'marcus@example.com'),
+  ('Robotic Welder W-12', 'Tip dress and cable check', 'Dress tips, replace caps if worn, inspect weld cables for wear.', 'medium', 1, 'weeks', 9, 'priya@example.com'),
+  ('Air Compressor AC-1', 'Replace intake filter', 'Swap intake filter, drain condensate, log hours.', 'low', 30, 'days', 30, 'tom@example.com'),
+  ('Palletizer PZ-1', 'Lube chain and bearings', 'Grease all zerks, oil lift chain, check tension.', 'medium', 3, 'weeks', 24, 'tom@example.com'),
+  ('Filler F-300', 'Nozzle clean and O-rings', 'Clean all 12 nozzles, replace O-rings, verify fill weights.', 'medium', 1, 'weeks', 7, 'priya@example.com'),
+  ('Forklift FL-07', 'Weekly safety inspection', 'Forks, chains, brakes, horn, lights, fluid levels.', 'medium', 1, 'weeks', 5, 'tom@example.com'),
+  ('Conveyor C-21', 'Belt and roller inspection', 'Check belt tracking and splice, spin rollers, inspect gearbox oil.', 'low', 4, 'weeks', 4, 'marcus@example.com'),
+  ('Chiller CH-2', 'Condenser coil clean', 'Wash condenser coils, check refrigerant pressures and amps.', 'low', 12, 'weeks', 40, 'tom@example.com')
 ) as v(asset, title, description, priority, every, unit, dueIn, tech)
 join assets a on a.name = v.asset
 join users t on t.email = v.tech;
@@ -128,22 +128,22 @@ select
   now() - v.completedAgo::interval,
   now() - v.createdAgo::interval
 from (values
-  ('Press 400T #1', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 'marcus@wrenchloft.test', null, true, false, 2100, '25 days', '32 days'),
-  ('Press 400T #1', 'Hose leak at the ram cylinder', 'Oil weeping from the return hose fitting at the main cylinder.', 'high', 'marcus@wrenchloft.test', 'alice@wrenchloft.test', false, true, 6300, '41 days', '41 days 6 hours'),
-  ('Press 400T #2', 'Light curtain faulting', 'Light curtain trips with nothing in the field, press stops mid-cycle.', 'high', 'tom@wrenchloft.test', 'alice@wrenchloft.test', false, true, 4500, '19 days', '19 days 5 hours'),
-  ('CNC Mill VF-4', 'Coolant pump replacement', 'Coolant flow weak at the spindle, pump running hot.', 'medium', 'marcus@wrenchloft.test', null, false, true, 7200, '33 days', '35 days'),
-  ('CNC Mill VF-4', 'Way lube refill and leak check', 'Way lube low alarm twice this week.', 'low', 'priya@wrenchloft.test', 'sam@wrenchloft.test', false, false, 1800, '52 days', '54 days'),
-  ('Robotic Welder W-12', 'Tip dress and cable check', 'Dress tips, replace caps if worn, inspect weld cables for wear.', 'medium', 'priya@wrenchloft.test', null, true, false, 1500, '17 days', '24 days'),
-  ('Robotic Welder W-12', 'Wire feed slipping', 'Porosity on welds, wire feed stutters on long seams.', 'high', 'priya@wrenchloft.test', 'alice@wrenchloft.test', false, true, 3600, '28 days', '28 days 4 hours'),
-  ('Conveyor C-21', 'Belt and roller inspection', 'Check belt tracking and splice, spin rollers, inspect gearbox oil.', 'low', 'marcus@wrenchloft.test', null, true, false, 2700, '24 days', '31 days'),
-  ('Conveyor C-21', 'Belt splice torn', 'Splice opened up at the transfer, line stopped.', 'urgent', 'tom@wrenchloft.test', 'sam@wrenchloft.test', false, true, 8100, '45 days', '45 days 3 hours'),
-  ('Air Compressor AC-1', 'Replace intake filter', 'Swap intake filter, drain condensate, log hours.', 'low', 'tom@wrenchloft.test', null, true, false, 1200, '29 days', '36 days'),
-  ('Filler F-300', 'Fill weights drifting low', 'Bottles on heads 9 to 12 running 4 g under target.', 'high', 'priya@wrenchloft.test', 'alice@wrenchloft.test', false, true, 5400, '21 days', '21 days 7 hours'),
-  ('Capper CP-2', 'Cap chute jamming', 'Caps hang up in the chute every few minutes.', 'medium', 'priya@wrenchloft.test', 'alice@wrenchloft.test', false, false, 2400, '38 days', '39 days'),
-  ('Case Packer CK-5', 'Flap folder out of adjustment', 'Top flaps folding unevenly, cases rejected at the sealer.', 'medium', 'tom@wrenchloft.test', 'sam@wrenchloft.test', false, true, 3300, '16 days', '16 days 5 hours'),
-  ('Palletizer PZ-1', 'Lube chain and bearings', 'Grease all zerks, oil lift chain, check tension.', 'medium', 'tom@wrenchloft.test', null, true, false, 2700, '20 days', '27 days'),
-  ('Forklift FL-07', 'Hydraulic mast drift', 'Mast lowers slowly under load when parked.', 'high', 'marcus@wrenchloft.test', 'sam@wrenchloft.test', false, true, 4800, '35 days', '36 days'),
-  ('Chiller CH-2', 'Condenser coil clean', 'Wash condenser coils, check refrigerant pressures and amps.', 'low', 'tom@wrenchloft.test', null, true, false, 3000, '44 days', '50 days')
+  ('Press 400T #1', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 'marcus@example.com', null, true, false, 2100, '25 days', '32 days'),
+  ('Press 400T #1', 'Hose leak at the ram cylinder', 'Oil weeping from the return hose fitting at the main cylinder.', 'high', 'marcus@example.com', 'alice@example.com', false, true, 6300, '41 days', '41 days 6 hours'),
+  ('Press 400T #2', 'Light curtain faulting', 'Light curtain trips with nothing in the field, press stops mid-cycle.', 'high', 'tom@example.com', 'alice@example.com', false, true, 4500, '19 days', '19 days 5 hours'),
+  ('CNC Mill VF-4', 'Coolant pump replacement', 'Coolant flow weak at the spindle, pump running hot.', 'medium', 'marcus@example.com', null, false, true, 7200, '33 days', '35 days'),
+  ('CNC Mill VF-4', 'Way lube refill and leak check', 'Way lube low alarm twice this week.', 'low', 'priya@example.com', 'sam@example.com', false, false, 1800, '52 days', '54 days'),
+  ('Robotic Welder W-12', 'Tip dress and cable check', 'Dress tips, replace caps if worn, inspect weld cables for wear.', 'medium', 'priya@example.com', null, true, false, 1500, '17 days', '24 days'),
+  ('Robotic Welder W-12', 'Wire feed slipping', 'Porosity on welds, wire feed stutters on long seams.', 'high', 'priya@example.com', 'alice@example.com', false, true, 3600, '28 days', '28 days 4 hours'),
+  ('Conveyor C-21', 'Belt and roller inspection', 'Check belt tracking and splice, spin rollers, inspect gearbox oil.', 'low', 'marcus@example.com', null, true, false, 2700, '24 days', '31 days'),
+  ('Conveyor C-21', 'Belt splice torn', 'Splice opened up at the transfer, line stopped.', 'urgent', 'tom@example.com', 'sam@example.com', false, true, 8100, '45 days', '45 days 3 hours'),
+  ('Air Compressor AC-1', 'Replace intake filter', 'Swap intake filter, drain condensate, log hours.', 'low', 'tom@example.com', null, true, false, 1200, '29 days', '36 days'),
+  ('Filler F-300', 'Fill weights drifting low', 'Bottles on heads 9 to 12 running 4 g under target.', 'high', 'priya@example.com', 'alice@example.com', false, true, 5400, '21 days', '21 days 7 hours'),
+  ('Capper CP-2', 'Cap chute jamming', 'Caps hang up in the chute every few minutes.', 'medium', 'priya@example.com', 'alice@example.com', false, false, 2400, '38 days', '39 days'),
+  ('Case Packer CK-5', 'Flap folder out of adjustment', 'Top flaps folding unevenly, cases rejected at the sealer.', 'medium', 'tom@example.com', 'sam@example.com', false, true, 3300, '16 days', '16 days 5 hours'),
+  ('Palletizer PZ-1', 'Lube chain and bearings', 'Grease all zerks, oil lift chain, check tension.', 'medium', 'tom@example.com', null, true, false, 2700, '20 days', '27 days'),
+  ('Forklift FL-07', 'Hydraulic mast drift', 'Mast lowers slowly under load when parked.', 'high', 'marcus@example.com', 'sam@example.com', false, true, 4800, '35 days', '36 days'),
+  ('Chiller CH-2', 'Condenser coil clean', 'Wash condenser coils, check refrigerant pressures and amps.', 'low', 'tom@example.com', null, true, false, 3000, '44 days', '50 days')
 ) as v(asset, title, description, priority, tech, requester, isPm, down, seconds, completedAgo, createdAgo)
 join assets a on a.name = v.asset
 join users t on t.email = v.tech
@@ -196,14 +196,14 @@ select
   v.body,
   w.completedAt - interval '5 minutes'
 from (values
-  ('Hose leak at the ram cylinder', 'marcus@wrenchloft.test', 'Fitting was cracked, not just loose. Replaced the fitting and both O-rings, topped off 6 gal.'),
-  ('Light curtain faulting', 'tom@wrenchloft.test', 'Receiver lens was coated in oil mist. Cleaned both sides, realigned, replaced a blown fuse in the controller.'),
-  ('Coolant pump replacement', 'marcus@wrenchloft.test', 'Impeller worn through. New pump in, flow back to spec at the spindle.'),
-  ('Wire feed slipping', 'priya@wrenchloft.test', 'Drive rolls worn and liner kinked. New liner and rolls, ran a test coupon, welds clean.'),
-  ('Belt splice torn', 'tom@wrenchloft.test', 'Respliced with a new kit and reset tracking. Recommend a new belt at the next shutdown.'),
-  ('Fill weights drifting low', 'priya@wrenchloft.test', 'Two nozzle valves sticking. Replaced both and the O-rings on all four heads, weights within 0.5 g.'),
-  ('Flap folder out of adjustment', 'tom@wrenchloft.test', 'Folder arm sensor loose and reading late. New sensor, re-timed the folder.'),
-  ('Hydraulic mast drift', 'marcus@wrenchloft.test', 'Lift cylinder seals bypassing. Resealed, drift under 1 in. over 10 minutes with a full load.')
+  ('Hose leak at the ram cylinder', 'marcus@example.com', 'Fitting was cracked, not just loose. Replaced the fitting and both O-rings, topped off 6 gal.'),
+  ('Light curtain faulting', 'tom@example.com', 'Receiver lens was coated in oil mist. Cleaned both sides, realigned, replaced a blown fuse in the controller.'),
+  ('Coolant pump replacement', 'marcus@example.com', 'Impeller worn through. New pump in, flow back to spec at the spindle.'),
+  ('Wire feed slipping', 'priya@example.com', 'Drive rolls worn and liner kinked. New liner and rolls, ran a test coupon, welds clean.'),
+  ('Belt splice torn', 'tom@example.com', 'Respliced with a new kit and reset tracking. Recommend a new belt at the next shutdown.'),
+  ('Fill weights drifting low', 'priya@example.com', 'Two nozzle valves sticking. Replaced both and the O-rings on all four heads, weights within 0.5 g.'),
+  ('Flap folder out of adjustment', 'tom@example.com', 'Folder arm sensor loose and reading late. New sensor, re-timed the folder.'),
+  ('Hydraulic mast drift', 'marcus@example.com', 'Lift cylinder seals bypassing. Resealed, drift under 1 in. over 10 minutes with a full load.')
 ) as v(title, email, body)
 join workOrders w on w.title = v.title and w.createdAt < now() - interval '14 days'
 join users u on u.email = v.email;
@@ -240,26 +240,26 @@ select
   now() - v.completedAgo::interval,
   now() - v.createdAgo::interval
 from (values
-  ('Filler F-300', 'Nozzle 6 dripping after shutoff', 'Product drips onto the conveyor after each fill cycle. Started this morning.', 'high', 'requested', null, 'alice@wrenchloft.test', false, null::int, false, 0, null, null, '40 minutes'),
-  ('Conveyor C-21', 'Belt tracking off near transfer', 'Belt is riding up on the left guide at the transfer to Line 2.', 'medium', 'requested', null, 'sam@wrenchloft.test', false, null, false, 0, null, null, '3 hours'),
-  ('Forklift FL-07', 'Horn not working', 'Horn button does nothing. Truck tagged out of the dock aisle until fixed.', 'low', 'requested', null, 'sam@wrenchloft.test', false, null, false, 0, null, null, '5 hours'),
-  ('Case Packer CK-5', 'Glue gun clogging every hour', 'Gun 2 clogs roughly hourly, operators clearing it by hand.', 'high', 'requested', null, 'alice@wrenchloft.test', false, null, false, 0, null, null, '1 day 2 hours'),
-  ('Press 400T #2', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 'scheduled', 'marcus@wrenchloft.test', null, true, 2, false, 0, null, null, '5 days'),
-  ('Robotic Welder W-12', 'Tip dress and cable check', 'Dress tips, replace caps if worn, inspect weld cables for wear.', 'medium', 'scheduled', 'priya@wrenchloft.test', null, true, 2, false, 0, null, null, '5 days'),
-  ('Air Compressor AC-1', 'Replace intake filter', 'Swap intake filter, drain condensate, log hours.', 'low', 'scheduled', 'tom@wrenchloft.test', null, true, 0, false, 0, null, null, '7 days'),
-  ('Palletizer PZ-1', 'Lube chain and bearings', 'Grease all zerks, oil lift chain, check tension.', 'medium', 'scheduled', 'tom@wrenchloft.test', null, true, 3, false, 0, null, null, '4 days'),
-  ('Capper CP-2', 'Replace worn chuck inserts', 'Loose caps on 38mm closures. Inserts on heads 3 and 5 look worn.', 'high', 'scheduled', 'priya@wrenchloft.test', 'alice@wrenchloft.test', false, 1, false, 0, null, null, '2 days'),
-  ('CNC Mill VF-4', 'Spindle warm-up alarm', 'Alarm 9031 on the warm-up program, clears on reset.', 'medium', 'scheduled', 'marcus@wrenchloft.test', null, false, -2, false, 0, null, null, '6 days'),
-  ('Press 400T #2', 'Slide gib adjustment', 'Parts out of flatness spec. Slide has play on the operator side.', 'high', 'in_progress', 'marcus@wrenchloft.test', null, false, 0, true, 1800, '35 minutes', null, '3 hours'),
-  ('Filler F-300', 'Nozzle clean and O-rings', 'Clean all 12 nozzles, replace O-rings, verify fill weights.', 'medium', 'in_progress', 'priya@wrenchloft.test', null, true, 0, false, 0, '12 minutes', null, '7 days'),
-  ('Chiller CH-2', 'Low refrigerant alarm', 'Low suction pressure alarm, process water running warm.', 'urgent', 'in_progress', 'tom@wrenchloft.test', 'sam@wrenchloft.test', false, -1, true, 2700, null, null, '6 hours'),
-  ('Conveyor C-21', 'Gearbox noise on motor 3', 'Grinding noise from the motor 3 gearbox under load.', 'high', 'on_hold', 'marcus@wrenchloft.test', 'sam@wrenchloft.test', false, -3, false, 3600, null, null, '4 days'),
-  ('Case Packer CK-5', 'Replace vacuum cups', 'Cups on the pick head are cracked; drops cases now and then.', 'medium', 'on_hold', 'tom@wrenchloft.test', 'alice@wrenchloft.test', false, 2, false, 900, null, null, '2 days'),
-  ('Press 400T #1', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 'done', 'marcus@wrenchloft.test', null, true, -4, false, 2400, null, '4 days 2 hours', '11 days'),
-  ('Robotic Welder W-12', 'Tip dress and cable check', 'Dress tips, replace caps if worn, inspect weld cables for wear.', 'medium', 'done', 'priya@wrenchloft.test', null, true, -5, false, 1500, null, '3 days 1 hour', '12 days'),
-  ('Forklift FL-07', 'Weekly safety inspection', 'Forks, chains, brakes, horn, lights, fluid levels.', 'medium', 'done', 'tom@wrenchloft.test', null, true, -2, false, 1200, null, '2 days 4 hours', '9 days'),
-  ('Capper CP-2', 'Capper jammed, torque fault', 'Torque fault on head 4, line stopped.', 'urgent', 'done', 'priya@wrenchloft.test', 'alice@wrenchloft.test', false, -5, true, 5400, null, '5 days 2 hours', '5 days 5 hours 30 minutes'),
-  ('Palletizer PZ-1', 'Layer gripper sensor failed', 'Gripper never sees the layer, pallet cycle faults out.', 'high', 'done', 'marcus@wrenchloft.test', 'sam@wrenchloft.test', false, -8, true, 3900, null, '8 days 1 hour', '8 days 4 hours')
+  ('Filler F-300', 'Nozzle 6 dripping after shutoff', 'Product drips onto the conveyor after each fill cycle. Started this morning.', 'high', 'requested', null, 'alice@example.com', false, null::int, false, 0, null, null, '40 minutes'),
+  ('Conveyor C-21', 'Belt tracking off near transfer', 'Belt is riding up on the left guide at the transfer to Line 2.', 'medium', 'requested', null, 'sam@example.com', false, null, false, 0, null, null, '3 hours'),
+  ('Forklift FL-07', 'Horn not working', 'Horn button does nothing. Truck tagged out of the dock aisle until fixed.', 'low', 'requested', null, 'sam@example.com', false, null, false, 0, null, null, '5 hours'),
+  ('Case Packer CK-5', 'Glue gun clogging every hour', 'Gun 2 clogs roughly hourly, operators clearing it by hand.', 'high', 'requested', null, 'alice@example.com', false, null, false, 0, null, null, '1 day 2 hours'),
+  ('Press 400T #2', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 'scheduled', 'marcus@example.com', null, true, 2, false, 0, null, null, '5 days'),
+  ('Robotic Welder W-12', 'Tip dress and cable check', 'Dress tips, replace caps if worn, inspect weld cables for wear.', 'medium', 'scheduled', 'priya@example.com', null, true, 2, false, 0, null, null, '5 days'),
+  ('Air Compressor AC-1', 'Replace intake filter', 'Swap intake filter, drain condensate, log hours.', 'low', 'scheduled', 'tom@example.com', null, true, 0, false, 0, null, null, '7 days'),
+  ('Palletizer PZ-1', 'Lube chain and bearings', 'Grease all zerks, oil lift chain, check tension.', 'medium', 'scheduled', 'tom@example.com', null, true, 3, false, 0, null, null, '4 days'),
+  ('Capper CP-2', 'Replace worn chuck inserts', 'Loose caps on 38mm closures. Inserts on heads 3 and 5 look worn.', 'high', 'scheduled', 'priya@example.com', 'alice@example.com', false, 1, false, 0, null, null, '2 days'),
+  ('CNC Mill VF-4', 'Spindle warm-up alarm', 'Alarm 9031 on the warm-up program, clears on reset.', 'medium', 'scheduled', 'marcus@example.com', null, false, -2, false, 0, null, null, '6 days'),
+  ('Press 400T #2', 'Slide gib adjustment', 'Parts out of flatness spec. Slide has play on the operator side.', 'high', 'in_progress', 'marcus@example.com', null, false, 0, true, 1800, '35 minutes', null, '3 hours'),
+  ('Filler F-300', 'Nozzle clean and O-rings', 'Clean all 12 nozzles, replace O-rings, verify fill weights.', 'medium', 'in_progress', 'priya@example.com', null, true, 0, false, 0, '12 minutes', null, '7 days'),
+  ('Chiller CH-2', 'Low refrigerant alarm', 'Low suction pressure alarm, process water running warm.', 'urgent', 'in_progress', 'tom@example.com', 'sam@example.com', false, -1, true, 2700, null, null, '6 hours'),
+  ('Conveyor C-21', 'Gearbox noise on motor 3', 'Grinding noise from the motor 3 gearbox under load.', 'high', 'on_hold', 'marcus@example.com', 'sam@example.com', false, -3, false, 3600, null, null, '4 days'),
+  ('Case Packer CK-5', 'Replace vacuum cups', 'Cups on the pick head are cracked; drops cases now and then.', 'medium', 'on_hold', 'tom@example.com', 'alice@example.com', false, 2, false, 900, null, null, '2 days'),
+  ('Press 400T #1', 'Hydraulic pressure check', 'Check system pressure, inspect hoses and fittings, top off reservoir.', 'medium', 'done', 'marcus@example.com', null, true, -4, false, 2400, null, '4 days 2 hours', '11 days'),
+  ('Robotic Welder W-12', 'Tip dress and cable check', 'Dress tips, replace caps if worn, inspect weld cables for wear.', 'medium', 'done', 'priya@example.com', null, true, -5, false, 1500, null, '3 days 1 hour', '12 days'),
+  ('Forklift FL-07', 'Weekly safety inspection', 'Forks, chains, brakes, horn, lights, fluid levels.', 'medium', 'done', 'tom@example.com', null, true, -2, false, 1200, null, '2 days 4 hours', '9 days'),
+  ('Capper CP-2', 'Capper jammed, torque fault', 'Torque fault on head 4, line stopped.', 'urgent', 'done', 'priya@example.com', 'alice@example.com', false, -5, true, 5400, null, '5 days 2 hours', '5 days 5 hours 30 minutes'),
+  ('Palletizer PZ-1', 'Layer gripper sensor failed', 'Gripper never sees the layer, pallet cycle faults out.', 'high', 'done', 'marcus@example.com', 'sam@example.com', false, -8, true, 3900, null, '8 days 1 hour', '8 days 4 hours')
 ) as v(asset, title, description, priority, status, tech, requester, isPm, dueIn, down, seconds, timerAgo, completedAgo, createdAgo)
 join assets a on a.name = v.asset
 left join users t on t.email = v.tech
@@ -308,11 +308,11 @@ select
   v.body,
   now() - v.ago::interval
 from (values
-  ('Gearbox noise on motor 3', 'marcus@wrenchloft.test', 'Output bearing is rough. Ordered two 6205s, holding until they arrive.', '3 days'),
-  ('Replace vacuum cups', 'tom@wrenchloft.test', 'Only 14 cups on the shelf and the head takes 16. Waiting on stock.', '1 day'),
-  ('Capper jammed, torque fault', 'priya@wrenchloft.test', 'Blown fuse on the head 4 servo, chuck insert chewed up. Replaced both, ran 200 caps clean.', '5 days 2 hours'),
-  ('Slide gib adjustment', 'marcus@wrenchloft.test', 'Loosened gib bolts, shimmed operator side 0.004". Checking parts now.', '10 minutes'),
-  ('Low refrigerant alarm', 'tom@wrenchloft.test', 'Found oil at the schrader on the suction line. Leak checking the rest before charging.', '2 hours')
+  ('Gearbox noise on motor 3', 'marcus@example.com', 'Output bearing is rough. Ordered two 6205s, holding until they arrive.', '3 days'),
+  ('Replace vacuum cups', 'tom@example.com', 'Only 14 cups on the shelf and the head takes 16. Waiting on stock.', '1 day'),
+  ('Capper jammed, torque fault', 'priya@example.com', 'Blown fuse on the head 4 servo, chuck insert chewed up. Replaced both, ran 200 caps clean.', '5 days 2 hours'),
+  ('Slide gib adjustment', 'marcus@example.com', 'Loosened gib bolts, shimmed operator side 0.004". Checking parts now.', '10 minutes'),
+  ('Low refrigerant alarm', 'tom@example.com', 'Found oil at the schrader on the suction line. Leak checking the rest before charging.', '2 hours')
 ) as v(title, email, body, ago)
 join workOrders w on w.title = v.title and w.createdAt > now() - interval '14 days'
 join users u on u.email = v.email;

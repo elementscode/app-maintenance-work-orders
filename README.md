@@ -2,7 +2,7 @@
 
 # Maintenance Work Orders
 
-An open source maintenance work order system for a plant maintenance team, with a status board, a weekly calendar, preventive schedules and a parts inventory. Use the maintenance work order system as it is, or ask an AI agent such as Claude Code for each change your team needs.
+An open source maintenance work order system for a plant maintenance team, with a status board, a weekly calendar, preventive schedules and a parts inventory. Use the maintenance work order system as it is, or ask an AI agent such as Claude Code for each change your plant needs.
 
 **[Run the maintenance work order system on your machine](https://elements.dev/apps/maintenance-work-orders)**
 

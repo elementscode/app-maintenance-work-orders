@@ -8,7 +8,7 @@ export interface DemoLogin {
   role: Role;
 }
 
-export const DEMO_PASSWORD = "wrenchloft";
+export const DEMO_PASSWORD = "demo";
 
 /** Where each role lands after signing in. */
 export function homeFor(role: Role): string {
