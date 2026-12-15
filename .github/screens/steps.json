@@ -1,0 +1,66 @@
+{
+ "base": "http://localhost:4158",
+ "out": "/Users/cmather/elements/projects/demos/_shots/maintenance-work-orders",
+ "debugPort": 9458,
+ "steps": [
+  {
+   "goto": "/signin"
+  },
+  {
+   "wait": 1000
+  },
+  {
+   "type": "input[type=email]",
+   "text": "dana@wrenchloft.test"
+  },
+  {
+   "type": "input[type=password]",
+   "text": "wrenchloft"
+  },
+  {
+   "click": "button[type=submit]"
+  },
+  {
+   "wait": 2000
+  },
+  {
+   "goto": "/dashboard"
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "shot": "dashboard"
+  },
+  {
+   "goto": "/board"
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "goto": "/equipment"
+  },
+  {
+   "wait": 2000
+  },
+  {
+   "eval": "[...document.querySelectorAll('a')].find(a=>a.textContent.includes('Press 400T #1')).click()"
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "shot": "equipment"
+  },
+  {
+   "goto": "/calendar"
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "shot": "calendar"
+  }
+ ]
+}

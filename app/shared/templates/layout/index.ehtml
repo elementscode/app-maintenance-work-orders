@@ -42,7 +42,7 @@ function onSignout() {
   shell: string = "",
 )>
   <head>
-    <title>{title} · Wrenchloft</title>
+    <title>{title} · Maintenance Work Orders</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
@@ -51,11 +51,12 @@ function onSignout() {
       <div class="layout-bar row">
         <a class="layout-brand row" href="/">
           <span class="layout-mark">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="24" height="24" rx="4.5" fill="currentColor"/>
+              <path d="M9.5 6.6 L15.1 12 L9.5 17.4" stroke="#fff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             </svg>
           </span>
-          Wrenchloft
+          Maintenance Work Orders
         </a>
 
         <nav e:if={session.isLoggedIn()} class="layout-nav row" aria-label="Main">

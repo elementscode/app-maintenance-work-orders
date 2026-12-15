@@ -1,89 +1,33 @@
-![Maintenance work orders with parts stock, built by Claude Code on Elements: the manager's board with work orders in requested, scheduled, in progress, on hold and done, priority pills, asset-down flags and technician timers running.](https://elements.dev/demos/01a11403-eb60-7a31-9200-27c9491b2bbc/poster?v=a19791b761eb)
+![Maintenance Work Orders: Open work orders, overdue orders, preventive work on time and assets that are down, with downtime by asset.](.github/maintenance-work-orders.png)
 
-# Build your own maintenance work order system
+# Maintenance Work Orders
 
-This repo is a finished maintenance work order system, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
+An open source maintenance work order system for a plant maintenance team, with a status board, a weekly calendar, preventive schedules and a parts inventory. Use the maintenance work order system as it is, or ask an AI agent such as Claude Code for each change your team needs.
 
-Work orders on a live status board, preventive schedules that open jobs when due, phone timers for technicians, parts stock with a reorder list and a downtime dashboard. The [demo page](https://elements.dev/demos/01a11403-eb60-7a31-9200-27c9491b2bbc) has the prompt that built this app. The source is MIT licensed.
+**[Run the maintenance work order system on your machine](https://elements.dev/apps/maintenance-work-orders)**
 
-## Run it on your machine
+The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started. Need help? Write to hello@elements.dev.
 
-Use a terminal or VS Code. Both end with your own copy of this app running.
+## Features
 
-### Terminal
+- **Board.** Drag a work order between Requested, Scheduled, In progress, On hold and Done. Everyone watching the board sees the card move.
+- **Technician timer.** A technician starts, pauses and finishes a job from the work order page. The page keeps the time spent on the job.
+- **Problem reports.** A requester reports a problem on an asset, and follows the status of each request on the My requests page.
+- **Preventive schedules.** A schedule creates a work order for an asset every number of days or weeks. A job checks for schedules that are due every 15 minutes.
+- **Parts and photos.** A technician records the parts used on a work order and attaches photos of the repair. The parts page lists each part that is at or below its reorder point.
+- **Dashboard and history.** The dashboard shows open work, overdue orders and downtime by asset. Each asset page lists its work history with the parts used.
 
-Paste this into a terminal. It installs Elements, creates your copy of this app and starts it.
+## Elements
 
-macOS and Linux:
+You continue building the maintenance work order system with your own AI agent and the Elements tooling.
 
-```bash
-curl -fsSL "https://elements.dev/install?create=wrenchloft&scaffold=demo-wrenchloft" | sh
-```
+Elements is a build server, full stack framework, Postgres database and deployment, engineered as one system. This maintenance work order system is built with these parts of Elements:
 
-Windows, in PowerShell:
+- **Live tables.** Work orders, notes, parts used, photos and the parts list update on every open page when one person changes them.
+- **Sign-in and sessions.** Manager, technician and requester accounts, each with its own navigation and the work orders it can see.
+- **Jobs and cron.** A cron schedule runs every 15 minutes and starts a job that creates the work orders for preventive schedules that are due.
+- **RPC functions.** The browser calls server functions directly, such as the functions that start, pause and finish a job or record a part used.
+- **File uploads.** A technician uploads photos to a work order from the browser, and the server stores them.
+- **Migrations.** SQL files define the tables and the sample plant, and the build applies each file.
 
-```powershell
-irm "https://elements.dev/install.ps1?create=wrenchloft&scaffold=demo-wrenchloft" | iex
-```
-
-If Elements is already installed:
-
-```bash
-elements create wrenchloft -scaffold=elementscode/demo-wrenchloft
-cd wrenchloft
-elements start
-```
-
-### VS Code
-
-**1. Install Elements.** In VS Code, choose Terminal › New Terminal from the menu, paste the command for your system and press Enter.
-
-macOS and Linux:
-
-```bash
-curl -fsSL https://elements.dev/install | sh
-```
-
-Windows:
-
-```powershell
-irm https://elements.dev/install.ps1 | iex
-```
-
-**2. Create your copy of this app.** Still in VS Code, open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app`, select **Elements: New App** and press Enter. Paste this into the name box and press Enter:
-
-```text
-wrenchloft -scaffold=elementscode/demo-wrenchloft
-```
-
-Your copy of this app opens in VS Code with a terminal and Claude Code on the left.
-
-**3. Start your app.** Paste this into that VS Code terminal and press Enter:
-
-```bash
-elements start
-```
-
-Your app opens in VS Code's browser.
-
-The [getting started guide](https://elements.dev/start) shows each step with screenshots. Need help? Write to hello@elements.dev.
-
-## How it's built
-
-Wrenchloft needed three kinds of accounts, a board and technician timers that update on every screen, stock that drops as parts are used, and preventive work that opens itself on schedule. Each of those is a part of Elements, so the agent spent its 23 minutes on the maintenance shop itself.
-
-- **A live board and timers.** Work orders, notes, photos, part uses and parts are LiveTables. A manager drags a card to On hold and the technician's phone shows it at once; a technician presses Start and the card on the manager's board starts its clock.
-
-- **Stock that stays right.** Using a part is an `@rpc` call that locks the part's row, lowers its stock and records the use in one transaction, so the count stays exact when two technicians reach for the same part. The parts page and its reorder list update as the count changes.
-
-- **Preventive work on a schedule.** A one-line cron schedule runs a job every 15 minutes that opens a work order a week before each schedule comes due, then rolls the schedule forward.
-
-- **Photos from the floor.** Technicians and requesters attach photos straight from a phone camera through a server call, stored in Postgres and served by the app's own route.
-
-- **Roles and sessions.** One guard on the signed-in user's role sends managers, technicians and requesters to their own pages and keeps every server call to the right people.
-
-- **Data from SQL files.** Migrations define the plant and seed six accounts, twelve assets across two buildings, nine preventive schedules, fourteen parts and thirty-six work orders with their parts and notes. The project server applied each one as soon as it was saved.
-
-## Why Elements
-
-Elements is an integrated full-stack app framework and a project server. The project server checks the agent's work as it builds: it type-checks the server and browser code, analyzes the program, applies migrations and runs the tests, then reports the results to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.
+The build server checks the agent's work as the agent builds: it type checks the server and browser code, applies migrations and reports each error to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.

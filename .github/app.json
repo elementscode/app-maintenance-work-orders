@@ -1,0 +1,86 @@
+{
+  "app": "wrenchloft",
+  "slug": "maintenance-work-orders",
+  "name": "Maintenance Work Orders",
+  "kind": "maintenance work order system",
+  "lede": "An open source maintenance work order system for a plant maintenance team, with a status board, a weekly calendar, preventive schedules and a parts inventory. You customize the maintenance work order system with your AI agent as your plant's needs change.",
+  "features": [
+    {
+      "title": "Board",
+      "text": "Drag a work order between Requested, Scheduled, In progress, On hold and Done. Everyone watching the board sees the card move."
+    },
+    {
+      "title": "Technician timer",
+      "text": "A technician starts, pauses and finishes a job from the work order page. The page keeps the time spent on the job."
+    },
+    {
+      "title": "Problem reports",
+      "text": "A requester reports a problem on an asset, and follows the status of each request on the My requests page."
+    },
+    {
+      "title": "Preventive schedules",
+      "text": "A schedule creates a work order for an asset every number of days or weeks. A job checks for schedules that are due every 15 minutes."
+    },
+    {
+      "title": "Parts and photos",
+      "text": "A technician records the parts used on a work order and attaches photos of the repair. The parts page lists each part that is at or below its reorder point."
+    },
+    {
+      "title": "Dashboard and history",
+      "text": "The dashboard shows open work, overdue orders and downtime by asset. Each asset page lists its work history with the parts used."
+    }
+  ],
+  "shots": [
+    {
+      "key": "dashboard",
+      "label": "Dashboard",
+      "text": "Open work orders, overdue orders, preventive work on time and assets that are down, with downtime by asset."
+    },
+    {
+      "key": "board",
+      "label": "Board",
+      "text": "The work orders in five status columns. Each card shows the order number, priority, asset, technician and due date."
+    },
+    {
+      "key": "equipment",
+      "label": "Asset",
+      "text": "One asset with its preventive schedule and the history of its work orders, including technician, time and parts used."
+    },
+    {
+      "key": "calendar",
+      "label": "Calendar",
+      "text": "The work orders scheduled for each day of the week, with late orders marked in red."
+    }
+  ],
+  "requests": [
+    "Email the assigned technician when a work order is assigned to them.",
+    "Add a checklist to each preventive schedule, and show the checklist on the work orders it creates.",
+    "Add a cost to each work order from the parts used and the labor time, and show the cost on the asset page."
+  ],
+  "parts": [
+    {
+      "title": "Live tables",
+      "text": "Work orders, notes, parts used, photos and the parts list update on every open page when one person changes them."
+    },
+    {
+      "title": "Sign-in and sessions",
+      "text": "Manager, technician and requester accounts, each with its own navigation and the work orders it can see."
+    },
+    {
+      "title": "Jobs and cron",
+      "text": "A cron schedule runs every 15 minutes and starts a job that creates the work orders for preventive schedules that are due."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly, such as the functions that start, pause and finish a job or record a part used."
+    },
+    {
+      "title": "File uploads",
+      "text": "A technician uploads photos to a work order from the browser, and the server stores them."
+    },
+    {
+      "title": "Migrations",
+      "text": "SQL files define the tables and the sample plant, and the build applies each file."
+    }
+  ]
+}
